@@ -133,10 +133,12 @@ async function migrations(apply) {
   } finally { await new Promise(function (r) { db.pool.end(function () { r(); }); }); }
 }
 
+// exported before the command runs: the migrate command loads core/migrations.js, which requires this file back
+module.exports = { splitSql: splitSql, versionInfo: versionInfo };
+
 if (require.main === module) {
   var cmd = process.argv[2];
   var p = cmd === 'check' ? check() : cmd === 'import' ? importSql(process.argv[3]) : cmd === 'status' ? migrations(false) : cmd === 'migrate' ? migrations(true)
     : Promise.resolve(out({ ok: false, message: 'usage: db-setup.js check | import [file] | status | migrate' }));
   p.then(function () { process.exitCode = 0; }).catch(function (e) { out({ ok: false, message: e.message }); process.exitCode = 1; });
 }
-module.exports = { splitSql: splitSql, versionInfo: versionInfo };

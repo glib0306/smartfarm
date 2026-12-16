@@ -17802,6 +17802,41 @@
     }
    }
   },
+  "/api/notifications": {
+   "get": {
+    "tags": [
+     "MES"
+    ],
+    "summary": "GET /api/notifications",
+    "operationId": "get_api_notifications",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
   "/api/orders": {
    "get": {
     "tags": [

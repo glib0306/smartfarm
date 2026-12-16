@@ -257,6 +257,24 @@ and the app connects to the WebSocket on port 4000 directly.
 `server/database/smartfarm.sql` is the baseline: the full schema and the demo data. Its sections `001_system_foundation` to
 `006_hardware_backup` are recorded with their checksums in `sys_schema_migrations` when it is imported.
 
+**Generated demonstration data.** The last block of `smartfarm.sql`, between the markers *virtual demonstration data* and *end of
+virtual demonstration data*, is not hand-written: `server/tools/demo-data.js` generates it so that every table of the demonstration
+has data (about 6,600 rows in 39 tables: HR histories, family, insurance and photos, draught animals and inspections, ERP registers,
+stored plan resource lines, order materials, edit requests, ACS command and event history, device communication, sign-ins, the
+audit trail, closed recommendations, simulations, AI notes and backup history). It imports the hand-written part into the scratch
+database `smartfarm_gen`, runs the generators in `server/tools/demo-data/*.js` with one seeded random generator (the same input
+gives the same file), inserts every row so the database checks it, and writes the block:
+
+```
+node server/tools/demo-data.js            # generate into smartfarm_gen only and report the rows per table
+node server/tools/demo-data.js --write    # ... and replace the block in smartfarm.sql; then npm run db:import
+```
+
+The generators read the hand-written data and follow the application's own rules (numbering, statuses, approval states, the
+planning code for the stored resource lines); generated alarms are acknowledged and backup history is removed sets only, so the
+bell and the backup console start clean. `model_params` is not invented: `demo-data/model_params.json` holds the runs the application
+itself trained on this data (yield models, BP network, growth model), stored byte for byte. The migrations (007 onwards, including the foreign keys of 007) apply on top of the generated data.
+
 **Schema changes after the baseline** are migrations: `server/database/migrations/NNN_name.sql`, version 007 onwards. The server
 applies the ones not yet recorded at start, in order, and records each with its SHA-256 (`server/backend/core/migrations.js`):
 - an applied migration must not be edited (a changed checksum stops the start): put the change in a new migration;
@@ -967,7 +985,7 @@ not affected.
 
 ## API description
 
-`server/api/openapi.json` describes the REST API in OpenAPI 3.0: 450 operations on 373 paths. For each it gives the path
+`server/api/openapi.json` describes the REST API in OpenAPI 3.0: 451 operations on 374 paths. For each it gives the path
 parameters, the authentication (none, login token, or device key) and the permission keys the route checks (`x-permissions`).
 `node server/tools/openapi.js` generates it from the routes themselves: it builds the Express app without starting it and records
 every route and mount. `--check` fails when the file no longer matches the routes, and `npm test` runs that check.

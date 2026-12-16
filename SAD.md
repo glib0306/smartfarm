@@ -79,7 +79,7 @@ The working system is the starting point.
 | 2.1 Offline-first | 🟡 | The farm runs without internet. The farm server is the single source of truth. Field work (orders, progress, pests, surveys, attendance) is recorded offline on phones and synchronised (section 8); the other screens need the LAN. | — |
 | 2.2 Local ownership | ✅ | All data and models are local. Backups go to a second drive the farm chooses. | — |
 | 2.3 Modular architecture | 🟡 | Module folders; one writer per table (`core/ownership.js`, tested); reads across modules limited to shared reference data and declared reads (tested); cross-module reactions through the domain-event bus (section 12). | 55 declared cross-module reads stay SQL; read APIs per module as modules become services |
-| 2.4 API-first | ✅ | Every screen uses only the REST API under `/api` and the WebSocket `/ws`; device intake is an API too. `server/api/openapi.json` describes all 450 operations, generated from the routes and checked by `npm test`. | — |
+| 2.4 API-first | ✅ | Every screen uses only the REST API under `/api` and the WebSocket `/ws`; device intake is an API too. `server/api/openapi.json` describes all 451 operations, generated from the routes and checked by `npm test`. | — |
 | 2.5 Hardware independence | 🟡 | Business modules never talk to devices. The CPS only *recommends*, and only the ACS sends commands, through one safety pipeline. Drivers live in `hardware/drivers.js` behind one interface (test, read, write per interface), run in their own process (`hardware/service.js`). | Serial port on the server itself: decision (native module) |
 | 2.6 AI independence | ✅ | No external inference. Python runs on the server; the language model is local and optional. | — |
 | 2.7 Data integrity | ✅ | InnoDB transactions. Ledgers for stock, cash book, machine log and deviations; no negative stock; a settled year is locked. Audit trail of every change. 231 foreign keys in 113 tables (migration 007, 15 December 2026). | Ambiguous person and polymorphic columns stay without a key |
@@ -189,7 +189,7 @@ the business endpoints, so a separate service would only add a hop.
 | Windows desktop | Electron, TypeScript | Electron 22.3.27, TypeScript ✅ | *Adopt* |
 | Web | Next.js, React, TypeScript | React 17 + Material UI 5 + TypeScript, built with create-react-app 4 | *Adapt*: a single-page app is enough for a LAN; Next.js server rendering adds a second server role. Move the build to a current bundler when the platform pin allows (section 4.3). |
 | Backend | Node.js, Express | Node.js 12.22.12, Express 4 ✅ | *Adopt* |
-| API | REST, OpenAPI | REST ✅; OpenAPI 3.0 generated from the routes (`server/api/openapi.json`, 450 operations) ✅ | *Adopt* |
+| API | REST, OpenAPI | REST ✅; OpenAPI 3.0 generated from the routes (`server/api/openapi.json`, 451 operations) ✅ | *Adopt* |
 | Real-time | WebSocket | `ws` 7, channels `erp.events`, `mes.events`, `cps.events`, `acs.devices`, `system.alerts` ✅ | *Adopt* |
 | Central database | PostgreSQL | MariaDB / MySQL 5.6+ | *Defer*: migration gate in R5 |
 | Spatial database | PostGIS | Field outlines as text, in photo pixels; geometry in `core/geometry.js` | *Defer* to R5 |
@@ -921,7 +921,7 @@ the current layout, for example `server/database/migrations/` (R1) and `server/b
 | Test kind | As built |
 |---|---|
 | Unit | ✅ Routing library, analytics self-test |
-| API / integration | ✅ ERP, MES, CPS, hardware, backup and system suites (`npm test`: 33 suites; 1,693 checks passed in the full run of 16 December 2026 before the notifications suite was added, none failed) |
+| API / integration | ✅ ERP, MES, CPS, hardware, backup and system suites (`npm test`: 33 suites; 1,724 checks passed in the full run of 16 December 2026 on the database with the generated demonstration data, none failed) |
 | Database | ✅ Through the suites: ledger rules, locks, restore into a scratch database |
 | AI model validation | ✅ Leave-one-season-out, prediction reconciliation, number checks of the language model |
 | Hardware integration | ✅ Modbus TCP against the test unit; ACS safety pipeline and E-stop |
