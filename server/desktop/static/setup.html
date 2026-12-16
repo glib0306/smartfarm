@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'">
+  <title>SmartFarm IIMS · Setup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="card-head"><span class="logo"></span><h1 id="head">SmartFarm IIMS setup</h1><span class="ver" id="ver"></span></div>
+      <div class="card-body">
+        <div class="choice" id="choice">
+          <label id="c-server"><input type="radio" name="mode" value="server"> <b>This computer is the farm server</b>
+            <span class="small muted">SmartFarm runs its server here, on the farm's MySQL database, while any SmartFarm app (ERP, MES, CPS, Server) is open. Other computers connect to it.</span></label>
+          <label id="c-client"><input type="radio" name="mode" value="client"> <b>Connect to the farm server</b>
+            <span class="small muted">Another computer on the farm network is the SmartFarm server.</span></label>
+        </div>
+        <p class="small muted">These settings are shared by the SmartFarm apps on this computer: set up once, they apply to all of them.</p>
+
+        <section id="server" class="hidden">
+          <h2>1 · Database</h2>
+          <p class="small muted">The farm's MySQL server (MySQL 5.6 or later, or MariaDB). The SmartFarm database is called <code>smartfarm</code>.</p>
+          <div class="grid">
+            <label class="f">Database computer<input type="text" id="db-host" spellcheck="false"></label>
+            <label class="f">Port<input type="number" id="db-port" min="1" max="65535"></label>
+            <label class="f">User<input type="text" id="db-user" spellcheck="false"></label>
+            <label class="f">Password<input type="password" id="db-password"></label>
+          </div>
+          <div class="row mt"><button class="btn" id="db-test">Test the connection</button><span class="small muted" id="db-busy"></span></div>
+          <div class="box hidden" id="db-result"></div>
+
+          <h2>2 · Server</h2>
+          <div class="grid">
+            <label class="f">Port of the SmartFarm server<input type="number" id="port" min="1024" max="65535"></label>
+            <span></span>
+          </div>
+          <p><label><input type="checkbox" id="lan"> Desktop apps on other computers of the farm network may connect</label></p>
+          <p class="small muted" id="lan-note"></p>
+          <p><label><input type="checkbox" id="https"> Serve over HTTPS (encrypted on the farm network)</label></p>
+          <p class="small muted" id="https-note">A certificate for this computer is made when you save (Windows 10 or later). The other computers then need its fingerprint, shown here.</p>
+          <label class="f">Backup folder</label>
+          <div class="row"><input type="text" id="backup-dir" class="grow tin" spellcheck="false">
+            <button class="btn" id="backup-browse">Browse ...</button></div>
+          <p class="small muted">Backups are made here by the server (and before every database update). Set a second copy on another drive later under Server &gt; Backup &amp; restore.</p>
+        </section>
+
+        <section id="client" class="hidden">
+          <h2>Farm server</h2>
+          <p class="small muted">The address of the computer where SmartFarm runs as the farm server, e.g. <code>192.168.1.10</code> or <code>farm-server:4000</code>. The server's address is shown in its Help &gt; About.</p>
+          <div class="row"><input type="text" id="url" class="grow tin" spellcheck="false" placeholder="192.168.1.10:4000">
+            <button class="btn" id="url-test">Test</button></div>
+          <label class="f mt">Certificate fingerprint (only for an <code>https://</code> address)<input type="text" id="fingerprint" class="tin" spellcheck="false" placeholder="AB:CD:EF:... (SHA-256, 64 hexadecimal digits)"></label>
+          <p class="small muted">The farm server shows it in its connection settings. This app then trusts exactly that certificate.</p>
+          <div class="box hidden" id="url-result"></div>
+        </section>
+
+        <div class="box bad hidden" id="error"></div>
+        <div class="foot">
+          <button class="btn" id="cancel">Cancel</button>
+          <button class="btn btn-primary" id="save" disabled>Save and start</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../build/pages/setup.js"></script>
+</body>
+</html>

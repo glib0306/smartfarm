@@ -1,0 +1,93 @@
+{
+  "comment": "Pinned third-party binaries for the Windows desktop build (SRS 10.5, NFR-008). server/tools/fetch-vendor.js puts them in server/vendor/ and checks every SHA-256; server/tools/build-desktop.js uses only server/vendor/, so the build runs offline.",
+  "files": [
+    {
+      "name": "electron-v22.3.27-win32-x64.zip",
+      "what": "Electron 22.3.27, the last release that runs on Windows 7 / 8.1",
+      "sha256": [
+        "ad723ed7dad32f9459f7a9de1fd6d718cf713c4809c2431503bea62ce8f786e6"
+      ],
+      "url": "https://github.com/electron/electron/releases/download/v22.3.27/electron-v22.3.27-win32-x64.zip",
+      "local": [
+        "%LOCALAPPDATA%/electron/Cache/*/electron-v22.3.27-win32-x64.zip"
+      ]
+    },
+    {
+      "name": "node-v12.22.12-win-x64.exe",
+      "what": "Node.js 12.22.12 (node.exe), runs the farm server",
+      "sha256": [
+        "b014e4ec5ca810b2fb54cdbf6ab8d6acc488285c98469606efb8b412472bec2a"
+      ],
+      "url": "https://nodejs.org/dist/v12.22.12/win-x64/node.exe",
+      "local": [
+        "%ProgramFiles%/nodejs/node.exe"
+      ]
+    },
+    {
+      "name": "python-3.7.9-embed-amd64.zip",
+      "what": "Python 3.7.9 embeddable package, runs the analytics module",
+      "sha256": [
+        "18627a097adf47829a847053febac5532376075243e233bd9ec61d6ea09dee1f"
+      ],
+      "url": "https://www.python.org/ftp/python/3.7.9/python-3.7.9-embed-amd64.zip",
+      "local": []
+    },
+    {
+      "name": "rcedit-x64.exe",
+      "what": "rcedit 1.1.1, sets the icon and version information of SmartFarm.exe",
+      "sha256": [
+        "02e8e8c5d430d8b768980f517b62d7792d690982b9ba0f7e04163cbc1a6e7915",
+        "ab53500d556fd824636621bca7dbecd8583ba181891c3e9efdcf16b72a28b0cd"
+      ],
+      "url": "https://github.com/electron/rcedit/releases/download/v1.1.1/rcedit-x64.exe",
+      "local": [
+        "%LOCALAPPDATA%/electron-builder/Cache/winCodeSign/winCodeSign-2.6.0/rcedit-x64.exe"
+      ]
+    },
+    {
+      "name": "nsis-3.0.4.1.7z",
+      "what": "NSIS 3.04 (electron-builder build), makes the installer",
+      "sha256": [
+        "9877df902530f96357d13a7a31ae2b9df67f48b11ffc9a1700a7c961574ec5fa"
+      ],
+      "url": "https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z",
+      "local": []
+    },
+    {
+      "name": "numpy-1.21.6-cp37-cp37m-win_amd64.whl",
+      "what": "numpy 1.21.6 for Python 3.7 (the trained yield models, analytics/ml.py)",
+      "sha256": [
+        "bcb238c9c96c00d3085b264e5c1a1207672577b93fa666c3b14a45240b14123a"
+      ],
+      "url": "https://files.pythonhosted.org/packages/cp37/n/numpy/numpy-1.21.6-cp37-cp37m-win_amd64.whl",
+      "local": []
+    },
+    {
+      "name": "torch-1.13.1+cpu-cp37-cp37m-win_amd64.whl",
+      "what": "PyTorch 1.13.1, CPU build, for Python 3.7 (the neural network of the trained yield models); link libraries, headers and test programs are left out of the installation",
+      "sha256": [
+        "02e387834a3489396f1871f83f7a795610d09ef3da01aa431493b08eac5c6666"
+      ],
+      "url": "https://download.pytorch.org/whl/cpu/torch-1.13.1%2Bcpu-cp37-cp37m-win_amd64.whl",
+      "local": []
+    },
+    {
+      "name": "typing_extensions-4.7.1-py3-none-any.whl",
+      "what": "typing_extensions 4.7.1, needed by PyTorch",
+      "sha256": [
+        "440d5dd3af93b060174bf433bccd69b0babc3b15b1a8dca43789fd7f61514b36"
+      ],
+      "url": "https://files.pythonhosted.org/packages/py3/t/typing_extensions/typing_extensions-4.7.1-py3-none-any.whl",
+      "local": []
+    },
+    {
+      "name": "node-v12.22.12-LICENSE",
+      "what": "The licence of Node.js 12.22.12 and of the libraries built into node.exe; shipped with the farm server (node.exe carries no licence text)",
+      "sha256": [
+        "df860a8d58ee82e1acf4f1842352ed5d5644c769d050ccaa74807f4fc1e31365"
+      ],
+      "url": "https://raw.githubusercontent.com/nodejs/node/v12.22.12/LICENSE",
+      "local": []
+    }
+  ]
+}

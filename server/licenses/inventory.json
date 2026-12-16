@@ -1,0 +1,1891 @@
+{
+ "generated": "2026-12-16",
+ "components": [
+  {
+   "name": "Node.js",
+   "version": "12.22.12",
+   "licence": "MIT (and the licences of the libraries built into node.exe)",
+   "kind": "runtime",
+   "used_in": "farm server",
+   "text_from": "server/vendor/node-v12.22.12-LICENSE"
+  },
+  {
+   "name": "Python (embeddable)",
+   "version": "3.7.9",
+   "licence": "PSF-2.0",
+   "kind": "runtime",
+   "used_in": "farm server (analytics)",
+   "text_from": "server/dist/stage/farm-server/resources/python/LICENSE.txt"
+  },
+  {
+   "name": "numpy",
+   "version": "1.21.6",
+   "licence": "BSD-3-Clause",
+   "kind": "Python package",
+   "used_in": "farm server (trained yield models)",
+   "text_from": "server/dist/stage/farm-server/resources/python/Lib/site-packages/numpy-1.21.6.dist-info/LICENSE.txt"
+  },
+  {
+   "name": "PyTorch (CPU)",
+   "version": "1.13.1",
+   "licence": "BSD-3-Clause",
+   "kind": "Python package",
+   "used_in": "farm server (trained yield models)",
+   "text_from": "server/dist/stage/farm-server/resources/python/Lib/site-packages/torch-1.13.1+cpu.dist-info/LICENSE"
+  },
+  {
+   "name": "typing_extensions",
+   "version": "4.7.1",
+   "licence": "PSF-2.0",
+   "kind": "Python package",
+   "used_in": "farm server (trained yield models)",
+   "text_from": "server/dist/stage/farm-server/resources/python/Lib/site-packages/typing_extensions-4.7.1.dist-info/LICENSE"
+  },
+  {
+   "name": "Electron",
+   "version": "22.3.27",
+   "licence": "MIT",
+   "kind": "runtime",
+   "used_in": "the four desktop apps",
+   "text_from": "server/dist/stage/erp/LICENSE.electron.txt"
+  },
+  {
+   "name": "Chromium (in Electron)",
+   "version": "108",
+   "licence": "BSD-3-Clause and the licences listed in LICENSES.chromium.html",
+   "kind": "runtime",
+   "used_in": "the four desktop apps",
+   "text_from": "server/dist/stage/erp/LICENSES.chromium.html"
+  },
+  {
+   "name": "NSIS (installer stub)",
+   "version": "3.04",
+   "licence": "Zlib",
+   "kind": "installer",
+   "used_in": "the four installers",
+   "text_from": "server/dist/tools/nsis-3.0.4.1/COPYING"
+  },
+  {
+   "name": "@babel/code-frame",
+   "version": "7.29.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-code-frame",
+   "text_from": "node_modules/@babel/code-frame/LICENSE"
+  },
+  {
+   "name": "@babel/generator",
+   "version": "7.29.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-generator",
+   "text_from": "node_modules/@babel/generator/LICENSE"
+  },
+  {
+   "name": "@babel/helper-globals",
+   "version": "7.29.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/babel/babel#readme",
+   "text_from": "node_modules/@babel/helper-globals/LICENSE"
+  },
+  {
+   "name": "@babel/helper-module-imports",
+   "version": "7.29.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-helper-module-imports",
+   "text_from": "node_modules/@babel/helper-module-imports/LICENSE"
+  },
+  {
+   "name": "@babel/helper-string-parser",
+   "version": "7.29.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-helper-string-parser",
+   "text_from": "node_modules/@babel/helper-string-parser/LICENSE"
+  },
+  {
+   "name": "@babel/helper-validator-identifier",
+   "version": "7.29.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/babel/babel#readme",
+   "text_from": "node_modules/@babel/helper-validator-identifier/LICENSE"
+  },
+  {
+   "name": "@babel/parser",
+   "version": "7.29.9",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-parser",
+   "text_from": "node_modules/@babel/parser/LICENSE"
+  },
+  {
+   "name": "@babel/runtime",
+   "version": "7.29.10",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-runtime",
+   "text_from": "node_modules/@babel/runtime/LICENSE"
+  },
+  {
+   "name": "@babel/template",
+   "version": "7.29.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-template",
+   "text_from": "node_modules/@babel/template/LICENSE"
+  },
+  {
+   "name": "@babel/traverse",
+   "version": "7.29.10",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-traverse",
+   "text_from": "node_modules/@babel/traverse/LICENSE"
+  },
+  {
+   "name": "@babel/types",
+   "version": "7.29.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://babel.dev/docs/en/next/babel-types",
+   "text_from": "node_modules/@babel/types/LICENSE"
+  },
+  {
+   "name": "@emotion/babel-plugin",
+   "version": "11.13.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://emotion.sh",
+   "text_from": "node_modules/@emotion/babel-plugin/LICENSE"
+  },
+  {
+   "name": "@emotion/cache",
+   "version": "11.14.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/cache",
+   "text_from": "node_modules/@emotion/cache/LICENSE"
+  },
+  {
+   "name": "@emotion/hash",
+   "version": "0.9.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/hash",
+   "text_from": "node_modules/@emotion/hash/LICENSE"
+  },
+  {
+   "name": "@emotion/is-prop-valid",
+   "version": "1.4.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/is-prop-valid",
+   "text_from": "node_modules/@emotion/is-prop-valid/LICENSE"
+  },
+  {
+   "name": "@emotion/memoize",
+   "version": "0.9.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/memoize",
+   "text_from": "node_modules/@emotion/memoize/LICENSE"
+  },
+  {
+   "name": "@emotion/react",
+   "version": "11.11.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/react",
+   "text_from": "node_modules/@emotion/react/LICENSE"
+  },
+  {
+   "name": "@emotion/serialize",
+   "version": "1.3.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/serialize",
+   "text_from": "node_modules/@emotion/serialize/LICENSE"
+  },
+  {
+   "name": "@emotion/sheet",
+   "version": "1.4.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/sheet",
+   "text_from": "node_modules/@emotion/sheet/LICENSE"
+  },
+  {
+   "name": "@emotion/styled",
+   "version": "11.11.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/styled",
+   "text_from": "node_modules/@emotion/styled/LICENSE"
+  },
+  {
+   "name": "@emotion/unitless",
+   "version": "0.10.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/unitless",
+   "text_from": "node_modules/@emotion/unitless/LICENSE"
+  },
+  {
+   "name": "@emotion/use-insertion-effect-with-fallbacks",
+   "version": "1.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/use-insertion-effect-with-fallbacks",
+   "text_from": "node_modules/@emotion/use-insertion-effect-with-fallbacks/LICENSE"
+  },
+  {
+   "name": "@emotion/utils",
+   "version": "1.4.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/utils",
+   "text_from": "node_modules/@emotion/utils/LICENSE"
+  },
+  {
+   "name": "@emotion/weak-memoize",
+   "version": "0.3.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/emotion-js/emotion/tree/main/packages/weak-memoize",
+   "text_from": "node_modules/@emotion/weak-memoize/LICENSE"
+  },
+  {
+   "name": "@floating-ui/core",
+   "version": "1.8.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://floating-ui.com",
+   "text_from": "node_modules/@floating-ui/core/LICENSE"
+  },
+  {
+   "name": "@floating-ui/dom",
+   "version": "1.8.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://floating-ui.com",
+   "text_from": "node_modules/@floating-ui/dom/LICENSE"
+  },
+  {
+   "name": "@floating-ui/react-dom",
+   "version": "2.1.9",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://floating-ui.com/docs/react-dom",
+   "text_from": "node_modules/@floating-ui/react-dom/LICENSE"
+  },
+  {
+   "name": "@floating-ui/utils",
+   "version": "0.2.12",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://floating-ui.com",
+   "text_from": "node_modules/@floating-ui/utils/LICENSE"
+  },
+  {
+   "name": "@jridgewell/gen-mapping",
+   "version": "0.3.13",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping",
+   "text_from": "node_modules/@jridgewell/gen-mapping/LICENSE"
+  },
+  {
+   "name": "@jridgewell/resolve-uri",
+   "version": "3.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/jridgewell/resolve-uri#readme",
+   "text_from": "node_modules/@jridgewell/resolve-uri/LICENSE"
+  },
+  {
+   "name": "@jridgewell/sourcemap-codec",
+   "version": "1.6.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec",
+   "text_from": "node_modules/@jridgewell/sourcemap-codec/LICENSE"
+  },
+  {
+   "name": "@jridgewell/trace-mapping",
+   "version": "0.3.31",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping",
+   "text_from": "node_modules/@jridgewell/trace-mapping/LICENSE"
+  },
+  {
+   "name": "@mui/base",
+   "version": "5.0.0-beta.40",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://mui.com/base-ui/",
+   "text_from": "node_modules/@mui/base/LICENSE"
+  },
+  {
+   "name": "@mui/core-downloads-tracker",
+   "version": "5.18.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://mui.com/",
+   "text_from": "node_modules/@mui/core-downloads-tracker/LICENSE"
+  },
+  {
+   "name": "@mui/material",
+   "version": "5.15.20",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://mui.com/material-ui/",
+   "text_from": "node_modules/@mui/material/LICENSE"
+  },
+  {
+   "name": "@mui/private-theming",
+   "version": "5.17.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mui/material-ui/tree/master/packages/mui-private-theming",
+   "text_from": "node_modules/@mui/private-theming/LICENSE"
+  },
+  {
+   "name": "@mui/styled-engine",
+   "version": "5.18.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://v5.mui.com/system/styled/",
+   "text_from": "node_modules/@mui/styled-engine/LICENSE"
+  },
+  {
+   "name": "@mui/system",
+   "version": "5.18.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://v5.mui.com/system/getting-started/",
+   "text_from": "node_modules/@mui/system/LICENSE"
+  },
+  {
+   "name": "@mui/types",
+   "version": "7.4.12",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mui/material-ui/tree/master/packages/mui-types",
+   "text_from": "node_modules/@mui/types/LICENSE"
+  },
+  {
+   "name": "@mui/utils",
+   "version": "5.17.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "http://private package",
+   "text_from": "node_modules/@mui/utils/LICENSE"
+  },
+  {
+   "name": "@popperjs/core",
+   "version": "2.11.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/popperjs/popper-core#readme",
+   "text_from": "node_modules/@popperjs/core/LICENSE.md"
+  },
+  {
+   "name": "@react-leaflet/core",
+   "version": "1.0.2",
+   "licence": "Hippocratic-2.1",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://react-leaflet.js.org/docs/core-introduction",
+   "text_from": "node_modules/@react-leaflet/core/LICENSE.md"
+  },
+  {
+   "name": "@types/d3-color",
+   "version": "2.0.6",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color",
+   "text_from": "node_modules/@types/d3-color/LICENSE"
+  },
+  {
+   "name": "@types/d3-interpolate",
+   "version": "2.0.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate",
+   "text_from": "node_modules/@types/d3-interpolate/LICENSE"
+  },
+  {
+   "name": "@types/d3-path",
+   "version": "2.0.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-path",
+   "text_from": "node_modules/@types/d3-path/LICENSE"
+  },
+  {
+   "name": "@types/d3-scale",
+   "version": "3.3.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-scale",
+   "text_from": "node_modules/@types/d3-scale/LICENSE"
+  },
+  {
+   "name": "@types/d3-shape",
+   "version": "2.1.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-shape",
+   "text_from": "node_modules/@types/d3-shape/LICENSE"
+  },
+  {
+   "name": "@types/d3-time",
+   "version": "2.1.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-time",
+   "text_from": "node_modules/@types/d3-time/LICENSE"
+  },
+  {
+   "name": "@types/parse-json",
+   "version": "4.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/parse-json",
+   "text_from": "node_modules/@types/parse-json/LICENSE"
+  },
+  {
+   "name": "@types/prop-types",
+   "version": "15.7.15",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/prop-types",
+   "text_from": "node_modules/@types/prop-types/LICENSE"
+  },
+  {
+   "name": "@types/react",
+   "version": "17.0.80",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+   "text_from": "node_modules/@types/react/LICENSE"
+  },
+  {
+   "name": "@types/react-transition-group",
+   "version": "4.4.12",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-transition-group",
+   "text_from": "node_modules/@types/react-transition-group/LICENSE"
+  },
+  {
+   "name": "@types/scheduler",
+   "version": "0.16.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/scheduler",
+   "text_from": "node_modules/@types/scheduler/LICENSE"
+  },
+  {
+   "name": "accepts",
+   "version": "1.3.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/accepts#readme",
+   "text_from": "node_modules/accepts/LICENSE"
+  },
+  {
+   "name": "array-flatten",
+   "version": "2.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/blakeembrey/array-flatten",
+   "text_from": "node_modules/array-flatten/LICENSE"
+  },
+  {
+   "name": "babel-plugin-macros",
+   "version": "3.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/kentcdodds/babel-plugin-macros#readme",
+   "text_from": "node_modules/babel-plugin-macros/LICENSE"
+  },
+  {
+   "name": "bignumber.js",
+   "version": "9.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/MikeMcl/bignumber.js#readme",
+   "text_from": "node_modules/bignumber.js/LICENCE"
+  },
+  {
+   "name": "body-parser",
+   "version": "1.20.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/expressjs/body-parser#readme",
+   "text_from": "node_modules/body-parser/LICENSE"
+  },
+  {
+   "name": "bytes",
+   "version": "3.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/visionmedia/bytes.js#readme",
+   "text_from": "node_modules/bytes/LICENSE"
+  },
+  {
+   "name": "call-bind-apply-helpers",
+   "version": "1.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/call-bind-apply-helpers#readme",
+   "text_from": "node_modules/call-bind-apply-helpers/LICENSE"
+  },
+  {
+   "name": "call-bound",
+   "version": "1.0.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/call-bound#readme",
+   "text_from": "node_modules/call-bound/LICENSE"
+  },
+  {
+   "name": "callsites",
+   "version": "3.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/callsites#readme",
+   "text_from": "node_modules/callsites/license"
+  },
+  {
+   "name": "classnames",
+   "version": "2.5.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/JedWatson/classnames#readme",
+   "text_from": "node_modules/classnames/LICENSE"
+  },
+  {
+   "name": "clsx",
+   "version": "2.1.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/lukeed/clsx#readme",
+   "text_from": "node_modules/clsx/license"
+  },
+  {
+   "name": "content-disposition",
+   "version": "0.5.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/content-disposition#readme",
+   "text_from": "node_modules/content-disposition/LICENSE"
+  },
+  {
+   "name": "content-type",
+   "version": "1.0.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/content-type#readme",
+   "text_from": "node_modules/content-type/LICENSE"
+  },
+  {
+   "name": "convert-source-map",
+   "version": "1.9.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/thlorenz/convert-source-map",
+   "text_from": "node_modules/convert-source-map/LICENSE"
+  },
+  {
+   "name": "cookie",
+   "version": "0.7.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/cookie#readme",
+   "text_from": "node_modules/cookie/LICENSE"
+  },
+  {
+   "name": "cookie-signature",
+   "version": "1.0.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/visionmedia/node-cookie-signature#readme",
+   "text_from": "standard MIT text; copyright holder from node_modules/cookie-signature/package.json (the package has no licence file)"
+  },
+  {
+   "name": "core-util-is",
+   "version": "1.0.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/isaacs/core-util-is#readme",
+   "text_from": "node_modules/core-util-is/LICENSE"
+  },
+  {
+   "name": "cors",
+   "version": "2.8.6",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/expressjs/cors#readme",
+   "text_from": "node_modules/cors/LICENSE"
+  },
+  {
+   "name": "cosmiconfig",
+   "version": "7.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/davidtheclark/cosmiconfig#readme",
+   "text_from": "node_modules/cosmiconfig/LICENSE"
+  },
+  {
+   "name": "css-unit-converter",
+   "version": "1.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/andyjansson/css-unit-converter",
+   "text_from": "node_modules/css-unit-converter/LICENSE"
+  },
+  {
+   "name": "csstype",
+   "version": "3.2.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/frenic/csstype#readme",
+   "text_from": "node_modules/csstype/LICENSE"
+  },
+  {
+   "name": "d3-array",
+   "version": "2.12.1",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-array/",
+   "text_from": "node_modules/d3-array/LICENSE"
+  },
+  {
+   "name": "d3-color",
+   "version": "2.0.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-color/",
+   "text_from": "node_modules/d3-color/LICENSE"
+  },
+  {
+   "name": "d3-format",
+   "version": "2.0.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-format/",
+   "text_from": "node_modules/d3-format/LICENSE"
+  },
+  {
+   "name": "d3-interpolate",
+   "version": "2.0.1",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-interpolate/",
+   "text_from": "node_modules/d3-interpolate/LICENSE"
+  },
+  {
+   "name": "d3-path",
+   "version": "2.0.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-path/",
+   "text_from": "node_modules/d3-path/LICENSE"
+  },
+  {
+   "name": "d3-scale",
+   "version": "3.3.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-scale/",
+   "text_from": "node_modules/d3-scale/LICENSE"
+  },
+  {
+   "name": "d3-shape",
+   "version": "2.1.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-shape/",
+   "text_from": "node_modules/d3-shape/LICENSE"
+  },
+  {
+   "name": "d3-time",
+   "version": "2.1.1",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-time/",
+   "text_from": "node_modules/d3-time/LICENSE"
+  },
+  {
+   "name": "d3-time-format",
+   "version": "3.0.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://d3js.org/d3-time-format/",
+   "text_from": "node_modules/d3-time-format/LICENSE"
+  },
+  {
+   "name": "debug",
+   "version": "4.4.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/debug-js/debug#readme",
+   "text_from": "node_modules/debug/LICENSE"
+  },
+  {
+   "name": "decimal.js-light",
+   "version": "2.5.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/MikeMcl/decimal.js-light#readme",
+   "text_from": "node_modules/decimal.js-light/LICENCE.md"
+  },
+  {
+   "name": "depd",
+   "version": "2.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/dougwilson/nodejs-depd#readme",
+   "text_from": "node_modules/depd/LICENSE"
+  },
+  {
+   "name": "destroy",
+   "version": "1.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/stream-utils/destroy#readme",
+   "text_from": "node_modules/destroy/LICENSE"
+  },
+  {
+   "name": "dom-helpers",
+   "version": "3.4.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/jquense/dom-helpers#readme",
+   "text_from": "node_modules/dom-helpers/LICENSE"
+  },
+  {
+   "name": "dunder-proto",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/es-shims/dunder-proto#readme",
+   "text_from": "node_modules/dunder-proto/LICENSE"
+  },
+  {
+   "name": "ee-first",
+   "version": "1.1.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jonathanong/ee-first#readme",
+   "text_from": "node_modules/ee-first/LICENSE"
+  },
+  {
+   "name": "encodeurl",
+   "version": "2.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/pillarjs/encodeurl#readme",
+   "text_from": "node_modules/encodeurl/LICENSE"
+  },
+  {
+   "name": "error-ex",
+   "version": "1.3.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/qix-/node-error-ex#readme",
+   "text_from": "node_modules/error-ex/LICENSE"
+  },
+  {
+   "name": "es-define-property",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/es-define-property#readme",
+   "text_from": "node_modules/es-define-property/LICENSE"
+  },
+  {
+   "name": "es-errors",
+   "version": "1.3.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/es-errors#readme",
+   "text_from": "node_modules/es-errors/LICENSE"
+  },
+  {
+   "name": "es-object-atoms",
+   "version": "1.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/es-object-atoms#readme",
+   "text_from": "node_modules/es-object-atoms/LICENSE"
+  },
+  {
+   "name": "escape-html",
+   "version": "1.0.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/component/escape-html#readme",
+   "text_from": "node_modules/escape-html/LICENSE"
+  },
+  {
+   "name": "escape-string-regexp",
+   "version": "1.0.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/escape-string-regexp#readme",
+   "text_from": "node_modules/escape-string-regexp/license"
+  },
+  {
+   "name": "etag",
+   "version": "1.8.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/etag#readme",
+   "text_from": "node_modules/etag/LICENSE"
+  },
+  {
+   "name": "eventemitter3",
+   "version": "4.0.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/primus/eventemitter3#readme",
+   "text_from": "node_modules/eventemitter3/LICENSE"
+  },
+  {
+   "name": "express",
+   "version": "4.22.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "http://expressjs.com/",
+   "text_from": "node_modules/express/LICENSE"
+  },
+  {
+   "name": "fast-equals",
+   "version": "5.4.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/planttheidea/fast-equals#readme",
+   "text_from": "node_modules/fast-equals/LICENSE"
+  },
+  {
+   "name": "finalhandler",
+   "version": "1.3.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/pillarjs/finalhandler#readme",
+   "text_from": "node_modules/finalhandler/LICENSE"
+  },
+  {
+   "name": "find-root",
+   "version": "1.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/js-n/find-root#readme",
+   "text_from": "node_modules/find-root/LICENSE.md"
+  },
+  {
+   "name": "forwarded",
+   "version": "0.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/forwarded#readme",
+   "text_from": "node_modules/forwarded/LICENSE"
+  },
+  {
+   "name": "fresh",
+   "version": "0.5.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/fresh#readme",
+   "text_from": "node_modules/fresh/LICENSE"
+  },
+  {
+   "name": "function-bind",
+   "version": "1.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/Raynos/function-bind",
+   "text_from": "node_modules/function-bind/LICENSE"
+  },
+  {
+   "name": "get-intrinsic",
+   "version": "1.3.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/get-intrinsic#readme",
+   "text_from": "node_modules/get-intrinsic/LICENSE"
+  },
+  {
+   "name": "get-proto",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/get-proto#readme",
+   "text_from": "node_modules/get-proto/LICENSE"
+  },
+  {
+   "name": "gopd",
+   "version": "1.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/gopd#readme",
+   "text_from": "node_modules/gopd/LICENSE"
+  },
+  {
+   "name": "has-symbols",
+   "version": "1.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/has-symbols#readme",
+   "text_from": "node_modules/has-symbols/LICENSE"
+  },
+  {
+   "name": "hasown",
+   "version": "2.0.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/inspect-js/hasOwn#readme",
+   "text_from": "node_modules/hasown/LICENSE"
+  },
+  {
+   "name": "history",
+   "version": "4.10.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/ReactTraining/history#readme",
+   "text_from": "node_modules/history/LICENSE"
+  },
+  {
+   "name": "hoist-non-react-statics",
+   "version": "3.3.2",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mridgway/hoist-non-react-statics#readme",
+   "text_from": "node_modules/hoist-non-react-statics/LICENSE.md"
+  },
+  {
+   "name": "http-errors",
+   "version": "2.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/http-errors#readme",
+   "text_from": "node_modules/http-errors/LICENSE"
+  },
+  {
+   "name": "iconv-lite",
+   "version": "0.4.24",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ashtuchkin/iconv-lite",
+   "text_from": "node_modules/iconv-lite/LICENSE"
+  },
+  {
+   "name": "import-fresh",
+   "version": "3.3.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/import-fresh#readme",
+   "text_from": "node_modules/import-fresh/license"
+  },
+  {
+   "name": "inherits",
+   "version": "2.0.4",
+   "licence": "ISC",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/isaacs/inherits#readme",
+   "text_from": "node_modules/inherits/LICENSE"
+  },
+  {
+   "name": "internmap",
+   "version": "1.0.1",
+   "licence": "ISC",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mbostock/internmap/",
+   "text_from": "node_modules/internmap/LICENSE"
+  },
+  {
+   "name": "ipaddr.js",
+   "version": "1.9.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/whitequark/ipaddr.js#readme",
+   "text_from": "node_modules/ipaddr.js/LICENSE"
+  },
+  {
+   "name": "is-arrayish",
+   "version": "0.2.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/qix-/node-is-arrayish#readme",
+   "text_from": "node_modules/is-arrayish/LICENSE"
+  },
+  {
+   "name": "is-core-module",
+   "version": "2.17.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/inspect-js/is-core-module",
+   "text_from": "node_modules/is-core-module/LICENSE"
+  },
+  {
+   "name": "isarray",
+   "version": "0.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/juliangruber/isarray",
+   "text_from": "standard MIT text; copyright holder from node_modules/isarray/package.json (the package has no licence file)"
+  },
+  {
+   "name": "js-tokens",
+   "version": "4.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/lydell/js-tokens#readme",
+   "text_from": "node_modules/js-tokens/LICENSE"
+  },
+  {
+   "name": "jsesc",
+   "version": "3.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://mths.be/jsesc",
+   "text_from": "node_modules/jsesc/LICENSE-MIT.txt"
+  },
+  {
+   "name": "json-parse-even-better-errors",
+   "version": "2.3.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/npm/json-parse-even-better-errors#readme",
+   "text_from": "node_modules/json-parse-even-better-errors/LICENSE.md"
+  },
+  {
+   "name": "leaflet",
+   "version": "1.9.4",
+   "licence": "BSD-2-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://leafletjs.com/",
+   "text_from": "node_modules/leaflet/LICENSE"
+  },
+  {
+   "name": "lines-and-columns",
+   "version": "1.2.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/eventualbuddha/lines-and-columns#readme",
+   "text_from": "node_modules/lines-and-columns/LICENSE"
+  },
+  {
+   "name": "lodash",
+   "version": "4.18.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://lodash.com/",
+   "text_from": "node_modules/lodash/LICENSE"
+  },
+  {
+   "name": "loose-envify",
+   "version": "1.4.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/zertosh/loose-envify",
+   "text_from": "node_modules/loose-envify/LICENSE"
+  },
+  {
+   "name": "math-intrinsics",
+   "version": "1.1.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/es-shims/math-intrinsics#readme",
+   "text_from": "node_modules/math-intrinsics/LICENSE"
+  },
+  {
+   "name": "media-typer",
+   "version": "0.3.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/media-typer#readme",
+   "text_from": "node_modules/media-typer/LICENSE"
+  },
+  {
+   "name": "merge-descriptors",
+   "version": "1.0.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/sindresorhus/merge-descriptors#readme",
+   "text_from": "node_modules/merge-descriptors/LICENSE"
+  },
+  {
+   "name": "methods",
+   "version": "1.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/methods#readme",
+   "text_from": "node_modules/methods/LICENSE"
+  },
+  {
+   "name": "mime",
+   "version": "1.6.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/broofa/node-mime#readme",
+   "text_from": "node_modules/mime/LICENSE"
+  },
+  {
+   "name": "mime-db",
+   "version": "1.52.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/mime-db#readme",
+   "text_from": "node_modules/mime-db/LICENSE"
+  },
+  {
+   "name": "mime-types",
+   "version": "2.1.35",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/mime-types#readme",
+   "text_from": "node_modules/mime-types/LICENSE"
+  },
+  {
+   "name": "ms",
+   "version": "2.1.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/vercel/ms#readme",
+   "text_from": "node_modules/ms/license.md"
+  },
+  {
+   "name": "mysql",
+   "version": "2.18.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/mysqljs/mysql#readme",
+   "text_from": "node_modules/mysql/License"
+  },
+  {
+   "name": "negotiator",
+   "version": "0.6.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/negotiator#readme",
+   "text_from": "node_modules/negotiator/LICENSE"
+  },
+  {
+   "name": "object-assign",
+   "version": "4.1.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/sindresorhus/object-assign#readme",
+   "text_from": "node_modules/object-assign/license"
+  },
+  {
+   "name": "object-inspect",
+   "version": "1.13.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/inspect-js/object-inspect",
+   "text_from": "node_modules/object-inspect/LICENSE"
+  },
+  {
+   "name": "on-finished",
+   "version": "2.4.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/on-finished#readme",
+   "text_from": "node_modules/on-finished/LICENSE"
+  },
+  {
+   "name": "parent-module",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/parent-module#readme",
+   "text_from": "node_modules/parent-module/license"
+  },
+  {
+   "name": "parse-json",
+   "version": "5.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/parse-json#readme",
+   "text_from": "node_modules/parse-json/license"
+  },
+  {
+   "name": "parseurl",
+   "version": "1.3.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/pillarjs/parseurl#readme",
+   "text_from": "node_modules/parseurl/LICENSE"
+  },
+  {
+   "name": "path-parse",
+   "version": "1.0.7",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/jbgutierrez/path-parse#readme",
+   "text_from": "node_modules/path-parse/LICENSE"
+  },
+  {
+   "name": "path-to-regexp",
+   "version": "1.9.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server, front ends",
+   "homepage": "https://github.com/pillarjs/path-to-regexp#readme",
+   "text_from": "node_modules/path-to-regexp/LICENSE"
+  },
+  {
+   "name": "path-type",
+   "version": "4.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/path-type#readme",
+   "text_from": "node_modules/path-type/license"
+  },
+  {
+   "name": "picocolors",
+   "version": "1.1.1",
+   "licence": "ISC",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/alexeyraspopov/picocolors#readme",
+   "text_from": "node_modules/picocolors/LICENSE"
+  },
+  {
+   "name": "postcss-value-parser",
+   "version": "4.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/TrySound/postcss-value-parser",
+   "text_from": "node_modules/postcss-value-parser/LICENSE"
+  },
+  {
+   "name": "process-nextick-args",
+   "version": "2.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/calvinmetcalf/process-nextick-args",
+   "text_from": "node_modules/process-nextick-args/license.md"
+  },
+  {
+   "name": "prop-types",
+   "version": "15.8.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://facebook.github.io/react/",
+   "text_from": "node_modules/prop-types/LICENSE"
+  },
+  {
+   "name": "proxy-addr",
+   "version": "2.0.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/proxy-addr#readme",
+   "text_from": "node_modules/proxy-addr/LICENSE"
+  },
+  {
+   "name": "qs",
+   "version": "6.16.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/qs",
+   "text_from": "node_modules/qs/LICENSE.md"
+  },
+  {
+   "name": "range-parser",
+   "version": "1.2.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/range-parser#readme",
+   "text_from": "node_modules/range-parser/LICENSE"
+  },
+  {
+   "name": "raw-body",
+   "version": "2.5.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/stream-utils/raw-body#readme",
+   "text_from": "node_modules/raw-body/LICENSE"
+  },
+  {
+   "name": "react",
+   "version": "17.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://reactjs.org/",
+   "text_from": "node_modules/react/LICENSE"
+  },
+  {
+   "name": "react-dom",
+   "version": "17.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://reactjs.org/",
+   "text_from": "node_modules/react-dom/LICENSE"
+  },
+  {
+   "name": "react-is",
+   "version": "16.13.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://reactjs.org/",
+   "text_from": "node_modules/react-is/LICENSE"
+  },
+  {
+   "name": "react-leaflet",
+   "version": "3.1.0",
+   "licence": "Hippocratic-2.1",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://react-leaflet.js.org",
+   "text_from": "node_modules/react-leaflet/LICENSE.md"
+  },
+  {
+   "name": "react-lifecycles-compat",
+   "version": "3.0.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/reactjs/react-lifecycles-compat#readme",
+   "text_from": "node_modules/react-lifecycles-compat/LICENSE.md"
+  },
+  {
+   "name": "react-resize-detector",
+   "version": "7.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/maslianok/react-resize-detector",
+   "text_from": "node_modules/react-resize-detector/LICENSE"
+  },
+  {
+   "name": "react-router",
+   "version": "5.3.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://reactrouter.com/",
+   "text_from": "node_modules/react-router/LICENSE"
+  },
+  {
+   "name": "react-router-dom",
+   "version": "5.3.4",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://reactrouter.com/",
+   "text_from": "node_modules/react-router-dom/LICENSE"
+  },
+  {
+   "name": "react-smooth",
+   "version": "2.0.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/recharts/react-smooth#readme",
+   "text_from": "node_modules/react-smooth/LICENSE"
+  },
+  {
+   "name": "react-transition-group",
+   "version": "2.9.0",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/reactjs/react-transition-group#readme",
+   "text_from": "node_modules/react-transition-group/LICENSE"
+  },
+  {
+   "name": "readable-stream",
+   "version": "2.3.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/nodejs/readable-stream#readme",
+   "text_from": "node_modules/readable-stream/LICENSE"
+  },
+  {
+   "name": "recharts",
+   "version": "2.1.16",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/recharts/recharts",
+   "text_from": "node_modules/recharts/LICENSE"
+  },
+  {
+   "name": "recharts-scale",
+   "version": "0.4.5",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/recharts/recharts-scale",
+   "text_from": "node_modules/recharts-scale/LICENSE"
+  },
+  {
+   "name": "reduce-css-calc",
+   "version": "2.1.8",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/MoOx/reduce-css-calc#readme",
+   "text_from": "node_modules/reduce-css-calc/LICENSE"
+  },
+  {
+   "name": "resolve",
+   "version": "1.18.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/browserify/resolve#readme",
+   "text_from": "node_modules/resolve/LICENSE"
+  },
+  {
+   "name": "resolve-from",
+   "version": "4.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/sindresorhus/resolve-from#readme",
+   "text_from": "node_modules/resolve-from/license"
+  },
+  {
+   "name": "resolve-pathname",
+   "version": "3.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mjackson/resolve-pathname#readme",
+   "text_from": "node_modules/resolve-pathname/LICENSE"
+  },
+  {
+   "name": "safe-buffer",
+   "version": "5.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/feross/safe-buffer",
+   "text_from": "node_modules/safe-buffer/LICENSE"
+  },
+  {
+   "name": "safer-buffer",
+   "version": "2.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ChALkeR/safer-buffer#readme",
+   "text_from": "node_modules/safer-buffer/LICENSE"
+  },
+  {
+   "name": "scheduler",
+   "version": "0.20.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://reactjs.org/",
+   "text_from": "node_modules/scheduler/LICENSE"
+  },
+  {
+   "name": "send",
+   "version": "0.19.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/pillarjs/send#readme",
+   "text_from": "node_modules/send/LICENSE"
+  },
+  {
+   "name": "serve-static",
+   "version": "1.16.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/expressjs/serve-static#readme",
+   "text_from": "node_modules/serve-static/LICENSE"
+  },
+  {
+   "name": "setprototypeof",
+   "version": "1.2.0",
+   "licence": "ISC",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/wesleytodd/setprototypeof",
+   "text_from": "node_modules/setprototypeof/LICENSE"
+  },
+  {
+   "name": "side-channel",
+   "version": "1.1.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/side-channel#readme",
+   "text_from": "node_modules/side-channel/LICENSE"
+  },
+  {
+   "name": "side-channel-list",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/side-channel-list#readme",
+   "text_from": "node_modules/side-channel-list/LICENSE"
+  },
+  {
+   "name": "side-channel-map",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/side-channel-map#readme",
+   "text_from": "node_modules/side-channel-map/LICENSE"
+  },
+  {
+   "name": "side-channel-weakmap",
+   "version": "1.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/ljharb/side-channel-weakmap#readme",
+   "text_from": "node_modules/side-channel-weakmap/LICENSE"
+  },
+  {
+   "name": "source-map",
+   "version": "0.5.7",
+   "licence": "BSD-3-Clause",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mozilla/source-map",
+   "text_from": "node_modules/source-map/LICENSE"
+  },
+  {
+   "name": "sqlstring",
+   "version": "2.3.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/mysqljs/sqlstring#readme",
+   "text_from": "node_modules/sqlstring/LICENSE"
+  },
+  {
+   "name": "statuses",
+   "version": "2.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/statuses#readme",
+   "text_from": "node_modules/statuses/LICENSE"
+  },
+  {
+   "name": "string_decoder",
+   "version": "1.1.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/nodejs/string_decoder",
+   "text_from": "node_modules/string_decoder/LICENSE"
+  },
+  {
+   "name": "stylis",
+   "version": "4.2.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/thysultan/stylis.js",
+   "text_from": "node_modules/stylis/LICENSE"
+  },
+  {
+   "name": "three",
+   "version": "0.137.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://threejs.org/",
+   "text_from": "node_modules/three/LICENSE"
+  },
+  {
+   "name": "tiny-invariant",
+   "version": "1.3.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/alexreardon/tiny-invariant#readme",
+   "text_from": "node_modules/tiny-invariant/LICENSE"
+  },
+  {
+   "name": "tiny-warning",
+   "version": "1.0.3",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/alexreardon/tiny-warning#readme",
+   "text_from": "node_modules/tiny-warning/LICENSE"
+  },
+  {
+   "name": "toidentifier",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/component/toidentifier#readme",
+   "text_from": "node_modules/toidentifier/LICENSE"
+  },
+  {
+   "name": "type-is",
+   "version": "1.6.18",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/type-is#readme",
+   "text_from": "node_modules/type-is/LICENSE"
+  },
+  {
+   "name": "unpipe",
+   "version": "1.0.0",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/stream-utils/unpipe#readme",
+   "text_from": "node_modules/unpipe/LICENSE"
+  },
+  {
+   "name": "util-deprecate",
+   "version": "1.0.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/TooTallNate/util-deprecate",
+   "text_from": "node_modules/util-deprecate/LICENSE"
+  },
+  {
+   "name": "utils-merge",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jaredhanson/utils-merge#readme",
+   "text_from": "node_modules/utils-merge/LICENSE"
+  },
+  {
+   "name": "value-equal",
+   "version": "1.0.1",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://github.com/mjackson/value-equal#readme",
+   "text_from": "node_modules/value-equal/LICENSE"
+  },
+  {
+   "name": "vary",
+   "version": "1.1.2",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/jshttp/vary#readme",
+   "text_from": "node_modules/vary/LICENSE"
+  },
+  {
+   "name": "ws",
+   "version": "7.5.10",
+   "licence": "MIT",
+   "kind": "npm package",
+   "used_in": "farm server",
+   "homepage": "https://github.com/websockets/ws",
+   "text_from": "node_modules/ws/LICENSE"
+  },
+  {
+   "name": "yaml",
+   "version": "1.10.3",
+   "licence": "ISC",
+   "kind": "npm package",
+   "used_in": "front ends",
+   "homepage": "https://eemeli.org/yaml/v1/",
+   "text_from": "node_modules/yaml/LICENSE"
+  },
+  {
+   "name": "qwen2.5:3b (local language model, through Ollama)",
+   "version": "-",
+   "licence": "Qwen Research License (non-commercial use only)",
+   "kind": "model, not shipped",
+   "used_in": "optional CPS model-analysis notes (sys_settings ai.model)",
+   "note": "The farm installs it with \"ollama pull\". Its licence allows research and evaluation only; commercial use needs a licence from Alibaba Cloud (ollama show qwen2.5:3b --license). Choose a model with a licence that fits the use in ai.model."
+  }
+ ],
+ "by_licence": {
+  "MIT": 181,
+  "PSF-2.0": 2,
+  "BSD-3-Clause": 15,
+  "BSD-3-Clause and the licences listed in LICENSES.chromium.html": 1,
+  "Zlib": 1,
+  "Hippocratic-2.1": 2,
+  "ISC": 5,
+  "BSD-2-Clause": 1
+ },
+ "notes": [
+  "@react-leaflet/core 1.0.2: NOT open source: use restricted by human-rights terms (react-leaflet); see the SAD, section 4.2",
+  "react-leaflet 3.1.0: NOT open source: use restricted by human-rights terms (react-leaflet); see the SAD, section 4.2"
+ ]
+}

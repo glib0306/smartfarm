@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'">
+  <title>SmartFarm IIMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="card-head"><span class="logo"></span><h1>SmartFarm IIMS</h1><span class="ver" id="ver"></span></div>
+      <div class="card-body">
+        <div class="status-title"><span id="mark"></span><span id="title">Starting</span></div>
+        <p id="message"></p>
+        <p id="detail" class="muted small"></p>
+        <div class="foot left" id="actions"></div>
+        <pre class="log hidden" id="log"></pre>
+      </div>
+    </div>
+  </div>
+  <script src="../build/pages/status.js"></script>
+</body>
+</html>

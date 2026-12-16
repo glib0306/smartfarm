@@ -1,0 +1,8 @@
+{
+  "name": "smartfarm-iims-desktop",
+  "productName": "SmartFarm IIMS",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The four SmartFarm desktop apps (ERP, MES, CPS, Server; Electron 22, TypeScript) sharing one farm server. Built by tools/build-desktop.js; run in development with npm run desktop.",
+  "main": "build/main.js"
+}

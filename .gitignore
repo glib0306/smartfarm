@@ -1,4 +1,15 @@
-mes/frontend/build/
-cps/frontend/build/
+# packages and build caches
+node_modules/
 __pycache__/
 *.pyc
+
+# built output (npm run build, npm run installer)
+server/frontend/build/
+server/dist/
+
+# local data of this computer: backup sets, pinned installer binaries, secrets and certificates
+server/backups/
+server/vendor/
+server/token.secret
+server/certs/
+*.log
