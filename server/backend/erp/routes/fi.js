@@ -7,6 +7,7 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var analytics = require('../lib/analytics');
 var dates = require('../../core/dates');
 var registers = require('../../core/registers');
 var priceList = require('../../core/prices');
@@ -16,6 +17,8 @@ var stock = require('../lib/stock');
 var bus = require('../../core/events');
 
 router.use(auth.requireMenu('erp_fi'));
+// finance indicators (Eagle reference §5): gross profit and margin, inventory turnover, days of inventory
+router.get('/indicators', h.wrap(async function (req, res) { res.json(await analytics.financeIndicators(req.query.year)); }));
 
 var r2 = finance.r2;
 function r1(v) { return Math.round(Number(v || 0) * 10) / 10; }

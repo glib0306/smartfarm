@@ -173,7 +173,27 @@ async function responseRun(fields, measures, horizon) {
   var area = fields.reduce(function (a, f) { return a + f.area_ha; }, 0);
   var frost = await db.one('SELECT MIN(t_min) AS tmin FROM weather_forecast WHERE forecast_date <= CURDATE() + INTERVAL 10 DAY');
   var water = crop === 'wheat' ? Math.max(0, (32 - Number(soil.m || 32)) / 100) : Math.max(0, (3 - Number(soil.wl || 3)) / 30);
-  var stress = { water_stress: Math.round(water * 1000) / 1000, pest_loss: Math.min(0.3, Math.round(5000 * Number(pests.dmg) / (area * 10000)) / 1000) }; // damaged share x 5 (spread)
+  // nitrogen deficit from the latest SPAD of each field (survey, else nutrient diagnosis): 0 at SPAD 40 or more, 1 at 30 or
+  // less; a diagnosis 'deficient' counts at least 0.5. A field without either reading adds no deficit (no evidence of one).
+  var spads = await db.query('SELECT f.id, (SELECT g.spad FROM growth_surveys g WHERE g.field_id = f.id AND g.spad IS NOT NULL ORDER BY g.survey_date DESC, g.id DESC LIMIT 1) AS spad, ' +
+    '(SELECT n.spad FROM nutrient_status n WHERE n.field_id = f.id ORDER BY n.id DESC LIMIT 1) AS n_spad, ' +
+    '(SELECT n.status FROM nutrient_status n WHERE n.field_id = f.id ORDER BY n.id DESC LIMIT 1) AS n_status FROM fields f WHERE f.id IN (?)', [ids]);
+  var deficit = spads.reduce(function (a, s) {
+    var v = s.spad !== null ? Number(s.spad) : s.n_spad !== null ? Number(s.n_spad) : null;
+    var d = v === null ? 0 : Math.max(0, Math.min(1, (40 - v) / 10));
+    return a + (s.n_status === 'deficient' ? Math.max(0.5, d) : d);
+  }, 0) / Math.max(1, spads.length);
+  // cold risk from the lowest temperature forecast for 10 days: rice below 15 °C (cold-induced spikelet sterility), wheat
+  // below -12 °C (winter kill), the same thresholds as the yield estimate; full risk 5 °C under the threshold
+  var tmin = frost.tmin === null ? null : Number(frost.tmin);
+  var cold = tmin === null ? 0 : Math.max(0, Math.min(1, ((crop === 'wheat' ? -12 : 15) - tmin) / 5));
+  // rice spikelets are cold-sensitive from panicle initiation on (half the season, as in the yield estimate): only the
+  // share of the fields at that stage is at risk
+  if (crop !== 'wheat') {
+    cold *= fields.filter(function (f) { return f.das_today >= 0.5 * f.cultivar.maturity_days; }).length / fields.length;
+  }
+  var stress = { water_stress: Math.round(water * 1000) / 1000, pest_loss: Math.min(0.3, Math.round(5000 * Number(pests.dmg) / (area * 10000)) / 1000), // damaged share x 5 (spread)
+    n_deficit: Math.round(deficit * 1000) / 1000, cold_risk: Math.round(cold * 1000) / 1000 };
   var py_ = fields.reduce(function (a, f) { return a + f.potential_yield * (1 - 0.06 * (f.grade - 1)); }, 0) / fields.length;
   var out = await py.run('response', { fields: fields, future_temps: await gi.futureTemps(horizon), horizon: horizon,
     measures: measures, stress: stress, potential_yield: py_ });
@@ -215,5 +235,6 @@ router.use(require('./routes/twin'));
 router.use(require('./routes/admin'));
 router.use(require('./routes/screens'));
 router.use(require('./routes/models'));
+router.use(require('./routes/engine')); // water balance, greenhouse climate, sensor health (engine reference formulas)
 
 module.exports = router;

@@ -48,7 +48,8 @@ interface FieldSim {
   field: { soil_no: string; cultivar_name: string; crop: string; area_ha: number; das: number; maturity_days: number };
   series: GrowthState[];
   conditions: FieldConditions | null;
-  compare?: { yield_base: number; yield_measure: number; measures: string[]; labels: Measure[]; base: GrowthState[]; measure: GrowthState[]; inputs: ResponseInputs } | null;
+  compare?: { yield_base: number; yield_measure: number; measures: string[]; labels: Measure[]; base: GrowthState[]; measure: GrowthState[]; inputs: ResponseInputs;
+    stress?: { water_stress: number; pest_loss: number; n_deficit?: number; cold_risk?: number } } | null;
 }
 interface GrowthSim { weeks: number; crops: Record<string, GrowthState[] | undefined> }
 interface ResponseSim {
@@ -56,7 +57,7 @@ interface ResponseSim {
   yield_base: number;
   yield_measure: number;
   inputs: ResponseInputs;
-  stress: { water_stress: number; pest_loss: number };
+  stress: { water_stress: number; pest_loss: number; n_deficit?: number; cold_risk?: number };
   series: Row[];
 }
 interface PestExpected { pest_name: string; individuals: number; damaged_area_m2: number; probability: number }
@@ -293,7 +294,9 @@ export function GrowthSimulation() {
             <div className="small muted">
               Response model inputs ({field ? field.soil_no : ''}): soil moisture {Math.round(cmp.inputs.soil_moisture * 10) / 10}%,
               water level {Math.round(cmp.inputs.water_level_cm * 10) / 10} cm, damage {cmp.inputs.damaged_m2} m² in 30 days,
-              lowest forecast temperature {cmp.inputs.min_forecast_temp} °C.
+              lowest forecast temperature {cmp.inputs.min_forecast_temp} °C
+              {cmp.stress ? ' · nitrogen deficit ' + Math.round((cmp.stress.n_deficit || 0) * 100) + ' %, cold risk ' + Math.round((cmp.stress.cold_risk || 0) * 100) + ' %' : ''}.
+              A measure gains only what its stress takes.
             </div>
           </Panel>
         </div>
@@ -343,6 +346,8 @@ export function ResponseSimulation() {
               <span className="muted small">Min forecast temp</span><span className="small">{d.inputs.min_forecast_temp} °C</span>
               <span className="muted small">Water stress</span><span className="small">{(d.stress.water_stress * 100).toFixed(1)} %</span>
               <span className="muted small">Pest loss</span><span className="small">{(d.stress.pest_loss * 100).toFixed(1)} %</span>
+              <span className="muted small">Nitrogen deficit</span><span className="small">{((d.stress.n_deficit || 0) * 100).toFixed(0)} % (from SPAD)</span>
+              <span className="muted small">Cold risk</span><span className="small">{((d.stress.cold_risk || 0) * 100).toFixed(0)} %</span>
             </div>
           )}
         </div>

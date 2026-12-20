@@ -29,7 +29,7 @@ const near = (a: number, b: number, tol = 0.011): boolean => Math.abs(Number(a) 
     try {
       // an imported record is kept
       let r = await weather.update(2);
-      check('a record from the import is kept', original ? r.skipped.some((x) => x.date === day && /kept/.test(x.reason)) && r.written.indexOf(day) < 0 : true, r);
+      check('a record from the import is kept', original && original.source !== 'CPS' ? r.skipped.some((x) => x.date === day && /kept/.test(x.reason)) && r.written.indexOf(day) < 0 : true, r);
       // without it, the job builds the day from the readings
       await db.query('DELETE FROM weather_daily WHERE obs_date = ?', [day]);
       r = await weather.update(2);

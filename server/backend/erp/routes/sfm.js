@@ -5,6 +5,7 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var analytics = require('../lib/analytics');
 var dates = require('../../core/dates');
 var registers = require('../../core/registers');
 var stock = require('../lib/stock');
@@ -13,6 +14,8 @@ var planning = require('../lib/planning');
 var bus = require('../../core/events');
 
 router.use(auth.requireMenu('erp_sfm'));
+// inventory policy (Eagle reference §3): EOQ, safety stock, reorder point, ABC / XYZ from the issue history and the receipt lead times
+router.get('/inventory-policy', h.wrap(async function (req, res) { res.json(await analytics.inventoryPolicy(req.query.days)); }));
 
 var WH_KINDS = ['seed', 'material', 'fuel', 'product', 'cold'];
 var CATEGORIES = ['seed', 'fertilizer', 'pesticide', 'fuel', 'spare_part', 'supply', 'packaging', 'product', 'feed'];

@@ -7,6 +7,7 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var analytics = require('../lib/analytics');
 var dates = require('../../core/dates');
 var registers = require('../../core/registers');
 var finance = require('../lib/finance');
@@ -16,6 +17,13 @@ var wm = require('./wm');
 var pm = require('./pm');
 
 router.use(auth.requireMenu('erp_mr'));
+// forecasts with rolling-origin validation (Eagle reference §2, §15): power, water, fuel and fertiliser use
+router.get('/forecast', h.wrap(async function (req, res) {
+  if (!req.query.series) return res.json({ series: Object.keys(analytics.SERIES).map(function (k) { return { key: k, label: analytics.SERIES[k].label }; }) });
+  var out = await analytics.forecast(req.query.series, req.query.horizon);
+  if (!out) throw h.fail(404, 'Unknown series ' + req.query.series);
+  res.json(out);
+}));
 
 var r2 = finance.r2;
 function r1(v) { return Math.round(Number(v || 0) * 10) / 10; }

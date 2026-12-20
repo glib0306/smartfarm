@@ -27,6 +27,7 @@ var BPNN_LEFT_OUT = [
   { input: 'rainfall', reason: 'The history holds the rainfall of the whole season; for the current season it is known only at harvest.' }
 ];
 var estimate = require('../../cps/lib/estimate');
+var et0Lib = require('../../cps/lib/et0');
 
 router.get('/yield', h.wrap(async function (req, res) {
   var hist = db.num(await db.query('SELECT y.n_applied, y.avg_temp, y.rainfall, y.max_tillers, y.spad, f.grade, c.potential_yield, y.yield_t_ha ' +
@@ -81,9 +82,10 @@ router.get('/fertility', h.wrap(async function (req, res) {
   var fields = db.num(await db.query('SELECT f.id AS field_id, f.soil_no, f.crop, f.grade, f.water_holding_capacity, f.organic_matter, f.ph, ' +
     '(SELECT AVG(y.yield_t_ha / c.potential_yield) FROM yield_history y JOIN cultivars c ON c.id = y.cultivar_id WHERE y.field_id = f.id) AS mean_yield_index ' +
     'FROM fields f ORDER BY f.id'), ['water_holding_capacity', 'organic_matter', 'ph', 'mean_yield_index']);
-  var w = await db.one('SELECT AVG(t_avg) AS t, AVG(t_max - t_min) AS dtr FROM weather_daily WHERE obs_date > CURDATE() - INTERVAL 14 DAY');
-  // Hargreaves reference evapotranspiration with a mid-latitude autumn extraterrestrial radiation of ~ 9 mm/day
-  var et0 = 0.0023 * (Number(w.t) + 17.8) * Math.sqrt(Math.max(1, Number(w.dtr))) * 9;
+  // reference evapotranspiration: mean of the last 14 days by FAO-56 Penman-Monteith (engine reference F01) from the weather
+  // station and the daily record; days without wind or radiation readings are estimated and counted in et0_status
+  var et0Days = await et0Lib.weatherDays(dates.ymd(dates.addDays(new Date(), -14)), await et0Lib.site());
+  var et0 = et0Days.length ? et0Days.reduce(function (a, d) { return a + d.et0; }, 0) / et0Days.length : 2;
   var out = await py.run('fertility', { fields: fields, et0_mm_day: et0, root_depth_m: 0.4 });
   var byGrade = {};
   fields.forEach(function (f) {
@@ -95,6 +97,8 @@ router.get('/fertility', h.wrap(async function (req, res) {
     return { grade: g.grade, fields: g.n, whc: Math.round(g.whc / g.n), organic_matter: Math.round(100 * g.om / g.n) / 100, yield_index: Math.round(100 * g.yi / g.n) / 100 };
   });
   out.et0 = Math.round(et0 * 100) / 100;
+  out.et0_method = 'FAO-56 Penman-Monteith, mean of ' + et0Days.length + ' days';
+  out.et0_estimated_days = et0Days.filter(function (d) { return d.status !== 'OK'; }).length;
   res.json(out);
 }));
 

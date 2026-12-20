@@ -860,6 +860,52 @@ leaves the machine. The address and model are `sys_settings` `ai.url` (default `
 Failed checks are shown next to the note. The notes, with the figures they were written from, are kept in `ai_notes`. Writing takes about a minute on
 a CPU and needs the `cps_advice` permission. Without Ollama the page says so; everything else works.
 
+### Engineering formulas (the two reference documents)
+
+`server/backend/core/formulas/` holds the formulas of *Smart Farm Agricultural Intelligence Engine* (ids `E-F01` … `E-F32`) and
+*Eagle ERP-MES-CPS Mathematical and AI Algorithms* (ids `G-<section>-…`) as plain JavaScript, with no new packages:
+- `agro.js`: FAO-56 Penman–Monteith ET0 (Hargreaves fallback), crop coefficients and ETc, soil water balance, irrigation dose, runoff (curve
+  number), growing degree days, LAI / light interception / RUE growth, Farquhar photosynthesis, nutrient balance, EC and pH, VPD, dew point, DLI,
+  greenhouse heat, reservoirs, dissolved oxygen, NDVI / NDRE / SAVI, gross margin and yield gap;
+- `ops.js`: forecasting (moving average, SES, Holt, Croston-SBA, seasonal naive, ARIMA(p,d,0), rolling-origin evaluation), EOQ, safety stock and
+  reorder point, ABC/XYZ, newsvendor, Wagner–Whitin, MRP with BOM and pegging, transportation (min-cost flow), supplier scores, finance ratios
+  (margins, break-even, DIO/DSO/DPO, NPV, IRR), OEE, Little's law, dispatching rules and job-shop scheduling, SPC charts, Cp/Cpk, DPMO,
+  MTBF/MTTR, Weibull fit with censoring, three-phase power and lumped physical models;
+- `stats.js`: error measures (MAE, RMSE, WAPE, bias, Brier, interval coverage, precision/recall/F1), robust z, Mahalanobis distance, PSI drift,
+  least squares, logistic regression, Kalman filter, PID with anti-windup, a scalar MPC, a discrete-event queue.
+
+`index.js` is the registry of 77 formulas: each with its source section, inputs with units and a worked example. The examples reproduce the
+documents' own figures (ETc 4.25 mm, 375 L in 15 min, VPD 1.27 kPa, DLI 12.6, EOQ 565.7, SS 29.4 / ROP 230, OEE 0.792, Cp 1.667 / Cpk 1.333,
+FAO-56 example 18 ET0 3.9 mm). Results carry a status (`OK`, `ESTIMATED`, `STALE`, `NOT_APPLICABLE`). A zero denominator gives null, not zero.
+
+**Where they are used on the farm's own data:**
+
+| Endpoint | What it computes | Permission |
+|---|---|---|
+| `GET /api/formulas`, `/selftest`, `POST /api/formulas/:id` | the registry, its worked examples, one formula with your inputs | any signed-in user |
+| `GET /api/cps/water-balance` | daily Penman–Monteith ET0 from the station (18 h of readings a day, else `weather_daily`); wheat: FAO-56 root-zone balance from sowing with the soil probes fused by a Kalman filter, days to stress on the forecast, a dose and pump time; paddy: ETc + percolation against the measured water level | `cps` menu |
+| `GET /api/cps/greenhouse-climate` | VPD, dew point, PPFD and DLI (estimated from lux) per greenhouse, against its limits | `cps` menu |
+| `GET /api/cps/sensor-health` | flat lines, robust z against the sensor's own week and against its peers, the Kalman-smoothed value | `cps` menu |
+| `GET /api/erp/sfm/inventory-policy` | EOQ, safety stock and reorder point from the year's issues and the receipt lead times, ABC/XYZ, Croston for intermittent demand | `erp_sfm` |
+| `GET /api/erp/fem/reliability` | MTBF, MTTR, availability, Weibull fit per machine type, failure probability over the next 100 h, OEE | `erp_fem` |
+| `GET /api/erp/qm/spc` | individuals charts with rule signals, Cp/Cpk and DPMO per quality parameter with ≥ 5 measurements | `erp_qm` |
+| `GET /api/erp/mr/forecast?series=power\|water\|fuel\|fertilizer` | weekly forecast: six models compared by rolling origin, the best by WAPE, an 80 % interval with its measured coverage | `erp_mr` |
+| `GET /api/erp/fi/indicators` | gross profit and margin, operating result, inventory turnover, DIO (single-entry books: no balance-sheet ratios) | `erp_fi` |
+| `GET /api/orders/dispatch-analysis` | the open orders sequenced by FIFO, SPT, EDD and critical ratio; makespan and tardiness of each | `orders` |
+
+MES *fertility* (`/api/decision/fertility`) now uses the 14-day mean Penman–Monteith ET0 in place of Hargreaves. The trained yield models
+(`server/analytics/ml.py`) add an 80 % prediction interval with its held-out coverage, and PSI drift of each input (the noise of a small
+sample is subtracted).
+
+**Settings** (`sys_settings`, all optional): `farm.latitude`, `farm.elevation_m` (else the map origin, else 39° N and 50 m, and the answer says
+so), `cps.field_capacity_pct` (34), `cps.irrigation_efficiency` (0.7), `cps.paddy_percolation_mm` (3), `sfm.order_cost` (40),
+`sfm.holding_rate` (0.2), `sfm.service_level` (0.95), `sfm.lead_time_days` (14), `fem.risk_horizon_h` (100).
+
+**In the registry only** (no farm data to run them on): hydroponics and aquaponics, NH3 fraction, Monte Carlo risk, MPC and PID tuning. Image
+detection (YOLO and the like) and reinforcement learning are not implemented; they need labelled images and a simulator the farm does not have.
+
+Test: `node server/tests/formulas_test.js [port]`.
+
 ### Employee profile and the SRS gap review (ERP)
 
 - **Labour → Employees**: a directory of photo cards with search and filters; a profile (`?emp=ID`) with personal details, address, emergency
@@ -931,7 +977,7 @@ The data editing rule (requirement 18) applies to pest records and daily reports
 |---|---|
 | Production plan simulation | Pick any MES plan variant. Left: expected yield (P10/P50/P90) from 400 Monte-Carlo weather and pest scenarios. Right: profit distribution, plus a comparison of all variants for the period. |
 | Growth simulation by growth stage | Three.js plots rebuilt for each week from the MES growth model (`GET /api/cps/growth-sim`): leaves, tillers, height (surveyed height grown with the leaf number), panicles or spikes, and ripening colour. The stage follows the days after sowing against the cultivar's maturity. *Play* steps through the weeks. Three modes: <br>• **Crop averages**: rice and wheat side by side, averaged over all fields. <br>• **One field** (`/growth-sim/field/:id`): the plot also shows the field's last measurements, listed with their dates. Leaf colour comes from SPAD (pale at 25, deep green at 45). Rice shows the paddy water at the probe's level, or mud when it is below 1 cm; wheat soil darkens with moisture. Weed clumps cover the surveyed weed share. Leaves carry lesions in the share of the field damaged by pests and diseases in 30 days. Tillers are lodged at the MES-assessed lodging %. <br>• **Response measures** (`?measures=`): the field without and with the chosen measures (N top-dressing, irrigation, pest control, cold protection), from the response model, with both yields and a tiller chart. |
-| Response measures simulation | CPS function 1. Choose measures; growth is predicted with and without them, using current meteorological, soil and pest data. |
+| Response measures simulation | CPS function 1. Choose measures; growth is predicted with and without them, using current meteorological, soil and pest data. Each measure answers a measured stress and gains only what that stress takes: irrigation the water stress of the soil probes, pest control the recorded damage, N top-dressing the nitrogen deficit from the latest SPAD (0 at 40, full at 30), cold protection the cold risk of the 10-day forecast (rice below 15 °C from panicle initiation, wheat below -12 °C). |
 | Disease and pest infestation simulation | Map of fields expected to develop disease (red) or pests (yellow), with details per field and the spread over time. |
 
 These four simulators are tabs of **Prediction & simulation** (`/cps/simulation`) since phase 5; their old addresses redirect there. The rest of the CPS is described under *CPS (phase 5)* above.
@@ -1064,6 +1110,7 @@ npm run typecheck                     # strict TypeScript check of the front end
 npm run lint                          # ESLint over .js, .ts and .tsx
 npm run check                         # both of the above in one go
 node server/tests/cps_api_test.js            # CPS API checks (/api/cps)
+node server/tests/formulas_test.js           # formula library: the 77 worked examples, edge cases, and the endpoints built on it, as director and farmer
 node server/tests/ts-run.js server/tests/cps_test.ts         # phase 5 (TypeScript): device intake and key, reading validation, alarms,
                                       # simulator, surveys, predictions, scenarios, recommendations, permissions, feed, gateway batches, device keys, late readings and alarms, parallel decisions, response bounds, removal of its decisions (113 checks)
 node server/tests/ts-run.js server/tests/models_test.ts      # model cards and ONNX: five trained yield models, checksums against the database,

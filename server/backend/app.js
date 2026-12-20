@@ -58,6 +58,7 @@ function create() {
   app.use('/api/system', require('./routes/system'));
   app.use('/api/hw', require('./routes/hardware'));
   app.use('/api/backup', require('./routes/backup'));
+  app.use('/api/formulas', require('./routes/formulas'));
   app.use('/api', require('./routes/dashboard'));
   // ERP
   app.use('/api/erp/am', require('./erp/routes/am'));

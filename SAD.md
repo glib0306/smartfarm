@@ -311,6 +311,7 @@ access is switched on. There is no public CDN, remote font, script, map service 
 | workforce | `erp/routes/hr`, `erp/routes/tm` | ✅ |
 | supply-chain | `erp/routes/sfm`, `erp/routes/pm` (procurement with receiving, harvest to dispatch, seed batch trace back to the field and seed, and forward to every later generation, the stock on hand and the customers for a recall) | ✅ |
 | reporting | MES reports, `erp/routes/mr` | ✅ |
+| formulas / analytics | `core/formulas/` (registry of 77 formulas of the two engineering references, `/api/formulas`), `cps/lib/et0.js`, `cps/routes/engine.js`, `erp/lib/analytics.js` | ✅ |
 | synchronization | `routes/sync.js`, `core/sync.js` (offline field devices, section 8) | ✅ |
 
 The folder layout is `server/backend/<system>/{routes,lib}` rather than `src/modules/<domain>`. Moving folders brings no function and
@@ -543,7 +544,8 @@ to be sent; the server's answer replaces it at the next pull.
 | Crop classification | CNN, ViT | — |
 | Yield prediction | XGBoost, LightGBM | CPS factor model (live); BPNN (MES); in the trained-model comparison (288 recorded seasons, leave-one-season-out): ridge regression, MLP, random forest and gradient-boosted trees |
 | Soil classification | Random Forest | PLS regression of fertility on grade, water holding capacity, organic matter and pH |
-| Anomaly detection | Isolation Forest | Rule-based reading validation (range, jump, staleness) |
+| Anomaly detection | Isolation Forest | Rule-based reading validation (range, jump, staleness); sensor health: flat lines, robust z against own history and peers, Kalman smoothing (`/api/cps/sensor-health`) |
+| Forecasting | ARIMA, Prophet | Rolling-origin comparison of naive, moving average, SES, Holt, Croston-SBA and ARIMA(1,1,0) per weekly series, with an empirical 80 % interval (`/api/erp/mr/forecast`) |
 | Language assistant | Local language model | `qwen2.5:3b` through Ollama writes the model-analysis notes. Every number in a note is checked against the data. |
 
 **Decision.**

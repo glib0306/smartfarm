@@ -30,6 +30,8 @@ var suites = [
   ['Offline synchronisation (TypeScript)', 'node', ['server/tests/ts-run.js', 'server/tests/sync_test.ts', port]],
   ['ERP areas (TypeScript)', 'node', ['server/tests/ts-run.js', 'server/tests/erp_areas_test.ts', port]],
   ['CPS API', 'node', ['server/tests/cps_api_test.js', port]],
+  // the formula library of the two engineering references and the endpoints built on it (water balance, SPC, forecasts ...)
+  ['Formula library and analytics', 'node', ['server/tests/formulas_test.js', port]],
   ['CPS phase 5 (TypeScript)', 'node', ['server/tests/ts-run.js', 'server/tests/cps_test.ts', port]],
   // model cards and ONNX export (roadmap R6); trains a run when the latest has no tree models
   ['Model cards and ONNX (TypeScript)', 'node', ['server/tests/ts-run.js', 'server/tests/models_test.ts', port]],

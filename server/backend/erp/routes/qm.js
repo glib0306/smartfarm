@@ -6,11 +6,14 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var analytics = require('../lib/analytics');
 var dates = require('../../core/dates');
 var registers = require('../../core/registers');
 var bus = require('../../core/events');
 
 router.use(auth.requireMenu('erp_qm'));
+// statistical process control (Eagle reference §8): I-MR control limits, run rules, Cp / Cpk, DPMO per standard parameter
+router.get('/spc', h.wrap(async function (req, res) { res.json(await analytics.spc()); }));
 
 var SUBJECTS = ['seed', 'soil', 'material', 'equipment', 'process', 'product', 'processing', 'storage'];
 var SUBJECT_REF = { seed: 'batch_id', soil: 'field_id', material: 'material_id', equipment: 'equipment_id', process: 'order_id', product: 'harvest_id',

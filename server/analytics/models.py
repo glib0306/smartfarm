@@ -115,13 +115,14 @@ def reach_date(data):
     target = float(data["target"])
     future = data.get("future_temps", [])
     max_days = int(data.get("max_days", 150))
-    series_all = []
+    series_all, gdd_now = [], []
     for f in data["fields"]:
-        p = fit_field(f)
+        p = fit_field(f)  # one fit per field (the calibration is the expensive part)
+        gdd_now.append(p["gdd_today"])
         series_all.append(_project(f, p, future, max_days))
     if not series_all:
         return {"series": [], "reached_day": None}
-    current = mean([fit_field(f)["gdd_today"] for f in data["fields"]])  # noqa (kept for transparency)
+    current = mean(gdd_now)
     out, reached = [], None
     for i in range(max_days):
         v = mean([s[i][kind] for s in series_all])
@@ -357,6 +358,9 @@ def pest_spread(data):
     daily = []
     for day in range(1, days + 1):
         t = temps[day - 1] if day - 1 < len(temps) else (temps[-1] if temps else 18.0)
+        # two steps per day, so the result does not depend on the order of the fields: (1) every population grows
+        # (logistic, temperature-dependent, reduced by control), (2) the dense ones send migrants to the neighbouring fields
+        # of the same crop, added on top of the neighbour's own growth (capped at the carrying capacity)
         new = {}
         for fid, pests in state.items():
             for pname, I in pests.items():
@@ -365,16 +369,24 @@ def pest_spread(data):
                 r = float(m["growth_rate"]) * tf
                 if fid in measures:
                     r -= 0.25
-                I2 = max(0.0, I + r * I * (1 - I / K))
-                new.setdefault(fid, {})[pname] = max(new.get(fid, {}).get(pname, 0.0), I2)
-                if I2 > 0.4 * K and fid not in measures:
-                    f = fields[fid]
-                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        nb = pos.get((f["row"] + dr, f["col"] + dc))
-                        if nb and fields[nb]["crop"] == fields[fid]["crop"]:
-                            seed = K * float(m["spread_prob"]) * (I2 / K) * 0.06
-                            cur = new.setdefault(nb, {}).get(pname, state.get(nb, {}).get(pname, 0.0))
-                            new[nb][pname] = max(cur, cur + seed)
+                new.setdefault(fid, {})[pname] = max(0.0, I + r * I * (1 - I / K))
+        migrants = {}
+        for fid, pests in new.items():
+            if fid in measures:
+                continue
+            f = fields[fid]
+            for pname, I2 in pests.items():
+                if I2 <= 0.4 * K:
+                    continue
+                seed = float(meta[pname]["spread_prob"]) * I2 * 0.06
+                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nb = pos.get((f["row"] + dr, f["col"] + dc))
+                    if nb and fields[nb]["crop"] == f["crop"]:
+                        migrants.setdefault(nb, {})[pname] = migrants.get(nb, {}).get(pname, 0.0) + seed
+        for nb, pests in migrants.items():
+            for pname, add in pests.items():
+                cur = new.setdefault(nb, {}).get(pname, 0.0)
+                new[nb][pname] = min(K, cur + add)
         state = new
         dam = 0.0
         pf, df = set(), set()
@@ -422,7 +434,6 @@ def scenario_yield(data):
         pest = 1 - abs(rnd.gauss(0, 0.04))
         tot_rev, by_crop = 0.0, {}
         for f in fields:
-            opt_t = 22.0 if f["crop"] == "rice" else 11.0
             base = float(f["potential_yield"]) * (1 - 0.06 * (int(f["grade"]) - 1))
             growth = min(1.1, float(f.get("tiller_ratio", 1.0)))
             y = base * (1 - 0.03 * abs(dt)) * min(1.05, rain) * pest * (0.9 + 0.1 * growth) * (0.97 + 0.04 * mech)
@@ -454,12 +465,13 @@ def scenario_yield(data):
 
 
 # ============================================================================ CPS: response measures
+# the measures the response model knows (their effects depend on the measured stresses, see response())
 MEASURES = {
     "none": {},
-    "n_topdress": {"tiller_factor": 1.10, "leaf_factor": 1.02, "yield": 1.06, "label": "N top-dressing 40 kg/ha"},
-    "irrigation": {"tiller_factor": 1.05, "gdd_factor": 1.0, "yield": 1.04, "label": "Supplementary irrigation 30 mm"},
-    "pest_control": {"pest_factor": 1.0, "yield": 1.05, "label": "Integrated pest control"},
-    "cold_protection": {"temp_shift": 1.5, "yield": 1.03, "label": "Deep-water / mulch cold protection"},
+    "n_topdress": {"label": "N top-dressing 40 kg/ha"},
+    "irrigation": {"label": "Supplementary irrigation 30 mm"},
+    "pest_control": {"label": "Integrated pest control"},
+    "cold_protection": {"temp_shift": 1.5, "label": "Deep-water / mulch cold protection"},
 }
 
 
@@ -467,27 +479,36 @@ def response(data):
     horizon = int(data.get("horizon", 45))
     future = data.get("future_temps", [])
     selected = data.get("measures", [])
-    stress = data.get("stress", {})  # derived from meteorological & soil data
-    base_adj = {"pest_factor": 1 - float(stress.get("pest_loss", 0.0)),
-                "tiller_factor": 1 - float(stress.get("water_stress", 0.0)),
-                "temp_shift": 0.0}
+    # every measure answers a stress measured on the fields (server: soil probes, pest records, SPAD, the forecast); the
+    # stresses lower the yield without measures, and a measure gains what its stress takes, nothing when there is none:
+    #   water_stress  -> tillers and yield (irrigation)        pest_loss -> pest factor and yield (pest control)
+    #   n_deficit     -> up to -10 % tillers, -2 % leaf rate, -6 % yield (N top-dressing)
+    #   cold_risk     -> up to -5 % yield, cold-induced sterility / winter kill (cold protection: +1.5 °C at the crop)
+    stress = data.get("stress", {})
+    water = float(stress.get("water_stress", 0.0))
+    pest = float(stress.get("pest_loss", 0.0))
+    ndef = max(0.0, min(1.0, float(stress.get("n_deficit", 0.0))))
+    cold = max(0.0, min(1.0, float(stress.get("cold_risk", 0.0))))
+    n_till, n_leaf, n_loss = 0.10 * ndef, 0.02 * ndef, 0.06 * ndef
+    cold_loss = 0.05 * cold
+    base_adj = {"pest_factor": 1 - pest, "tiller_factor": (1 - water) * (1 - n_till), "leaf_factor": 1 - n_leaf, "temp_shift": 0.0}
     meas_adj = dict(base_adj)
-    yfac_base = (1 - float(stress.get("pest_loss", 0))) * (1 - float(stress.get("water_stress", 0)))
+    yfac_base = (1 - pest) * (1 - water) * (1 - n_loss) * (1 - cold_loss)
     yfac = yfac_base
     for m in selected:
-        cfg = MEASURES.get(m, {})
         if m == "pest_control":
             meas_adj["pest_factor"] = 1.0
-            yfac /= max(0.01, 1 - float(stress.get("pest_loss", 0)))
+            yfac /= max(0.01, 1 - pest)
         elif m == "irrigation":
-            meas_adj["tiller_factor"] = meas_adj["tiller_factor"] / max(0.01, 1 - float(stress.get("water_stress", 0)))
-            yfac /= max(0.01, 1 - float(stress.get("water_stress", 0)))
-        else:
-            for k in ("tiller_factor", "leaf_factor", "gdd_factor"):
-                if k in cfg:
-                    meas_adj[k] = meas_adj.get(k, 1.0) * cfg[k]
-            meas_adj["temp_shift"] += cfg.get("temp_shift", 0.0)
-            yfac *= cfg.get("yield", 1.0)
+            meas_adj["tiller_factor"] /= max(0.01, 1 - water)
+            yfac /= max(0.01, 1 - water)
+        elif m == "n_topdress":
+            meas_adj["tiller_factor"] /= max(0.01, 1 - n_till)
+            meas_adj["leaf_factor"] /= max(0.01, 1 - n_leaf)
+            yfac /= max(0.01, 1 - n_loss)
+        elif m == "cold_protection":
+            meas_adj["temp_shift"] += MEASURES["cold_protection"]["temp_shift"]
+            yfac /= max(0.01, 1 - cold_loss)
     base_series, meas_series = [], []
     for f in data["fields"]:
         p = fit_field(f)

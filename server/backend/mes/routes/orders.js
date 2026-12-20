@@ -6,6 +6,7 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var analytics = require('../../erp/lib/analytics');
 var dates = require('../../core/dates');
 var settings = require('../../core/settings');
 var svc = require('../lib/orders');
@@ -14,6 +15,8 @@ var events = require('../../core/events');
 var sync = require('../../core/sync'); // recordedAt: when work recorded offline was done (an offline client's replay)
 
 router.use(auth.requireMenu('orders'));
+// dispatching rules compared on the open orders (Eagle reference §7): FIFO, SPT, EDD, critical ratio
+router.get('/dispatch-analysis', h.wrap(async function (req, res) { res.json(await analytics.dispatchAnalysis(req.query.day)); }));
 
 var delayTimer = setInterval(function () { svc.checkDelays().catch(function (e) { console.error('delay check', e.message); }); }, 5 * 60 * 1000);
 if (delayTimer.unref) delayTimer.unref();

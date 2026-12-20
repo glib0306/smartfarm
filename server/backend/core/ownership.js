@@ -50,8 +50,8 @@ var READ_ANY = ['platform', 'backup'];
 /** Declared reads of another module's tables, by reader and owner, each for a stated reason. Prefer an owner's read
  *  function (core/models.latest, backup.lastGood, sfm.recall ...) to a new entry here. */
 var READS = [
-  { module: 'erp', owner: 'mes', tables: 'mes_production_orders mes_order_workers mes_order_machines mes_order_materials daily_reports production_plans plan_tasks',
-    reason: 'ERP costs, pays, reports and closes what MES executed (labour and machine hours, material use, plan fulfilment)' },
+  { module: 'erp', owner: 'mes', tables: 'mes_production_orders mes_order_workers mes_order_machines mes_order_materials daily_reports production_plans plan_tasks power_consumption',
+    reason: 'ERP costs, pays, reports and closes what MES executed (labour and machine hours, material use, plan fulfilment) and forecasts the metered power use' },
   { module: 'erp', owner: 'cps', tables: 'harvest_conditions soil_readings',
     reason: 'planning and harvest use the measured harvest conditions; water management shows the soil moisture' },
   { module: 'erp', owner: 'platform', tables: 'am_login_history audit_log',
@@ -64,8 +64,8 @@ var READS = [
     reason: 'MES decisions and screens use the field measurements and forecasts CPS collects' },
   { module: 'mes', owner: 'hardware', tables: 'acs_points',
     reason: 'the irrigation screen names the control point of a pump before sending a command through the ACS' },
-  { module: 'cps', owner: 'erp', tables: 'pl_plans pl_crop_lines pm_harvests lm_map_features wm_facilities',
-    reason: 'estimates compare with the plan and the recorded harvests; the twin draws the mapped features' },
+  { module: 'cps', owner: 'erp', tables: 'pl_plans pl_crop_lines pm_harvests lm_map_features wm_facilities wm_schedules',
+    reason: 'estimates compare with the plan and the recorded harvests; the twin draws the mapped features; the water balance counts the irrigations done' },
   { module: 'cps', owner: 'mes', tables: 'pests pest_catalog production_plans machine_telemetry',
     reason: 'pest and yield estimates use the pests MES records; the twin shows the machines at work' },
   { module: 'hardware', owner: 'cps', tables: 'cps_sensors cps_readings cps_greenhouses',

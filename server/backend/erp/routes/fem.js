@@ -6,6 +6,7 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var analytics = require('../lib/analytics');
 var dates = require('../../core/dates');
 var settings = require('../../core/settings');
 var registers = require('../../core/registers');
@@ -15,6 +16,8 @@ var geometry = require('../../core/geometry');
 var bus = require('../../core/events');
 
 router.use(auth.requireMenu('erp_fem'));
+// reliability (Eagle reference §9, §6): MTBF, MTTR, availability, Weibull per machine type, failure risk, machine OEE
+router.get('/reliability', h.wrap(async function (req, res) { res.json(await analytics.reliability(req.query.days)); }));
 
 // where new machines are placed: the centre of the machinery workshop's traced outline (lm_map_features WSH)
 async function workshop(q) {

@@ -2003,6 +2003,43 @@
     }
    }
   },
+  "/api/cps/greenhouse-climate": {
+   "get": {
+    "tags": [
+     "CPS"
+    ],
+    "summary": "GET /api/cps/greenhouse-climate",
+    "operationId": "get_api_cps_greenhouse_climate",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "cps"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
   "/api/cps/growth-sim": {
    "get": {
     "tags": [
@@ -3604,6 +3641,43 @@
     }
    }
   },
+  "/api/cps/sensor-health": {
+   "get": {
+    "tags": [
+     "CPS"
+    ],
+    "summary": "GET /api/cps/sensor-health",
+    "operationId": "get_api_cps_sensor_health",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "cps"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
   "/api/cps/sensors/status": {
    "get": {
     "tags": [
@@ -4236,6 +4310,43 @@
     ],
     "summary": "GET /api/cps/twin",
     "operationId": "get_api_cps_twin",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "cps"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/cps/water-balance": {
+   "get": {
+    "tags": [
+     "CPS"
+    ],
+    "summary": "GET /api/cps/water-balance",
+    "operationId": "get_api_cps_water_balance",
     "security": [
      {
       "bearer": []
@@ -6449,6 +6560,43 @@
     }
    }
   },
+  "/api/erp/fem/reliability": {
+   "get": {
+    "tags": [
+     "ERP fem"
+    ],
+    "summary": "GET /api/erp/fem/reliability",
+    "operationId": "get_api_erp_fem_reliability",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_fem"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
   "/api/erp/fem/utilisation": {
    "get": {
     "tags": [
@@ -6711,6 +6859,43 @@
     ],
     "summary": "GET /api/erp/fi/costs",
     "operationId": "get_api_erp_fi_costs",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_fi"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/erp/fi/indicators": {
+   "get": {
+    "tags": [
+     "ERP fi"
+    ],
+    "summary": "GET /api/erp/fi/indicators",
+    "operationId": "get_api_erp_fi_indicators",
     "security": [
      {
       "bearer": []
@@ -8682,6 +8867,43 @@
       }
      }
     ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_mr"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/erp/mr/forecast": {
+   "get": {
+    "tags": [
+     "ERP mr"
+    ],
+    "summary": "GET /api/erp/mr/forecast",
+    "operationId": "get_api_erp_mr_forecast",
     "security": [
      {
       "bearer": []
@@ -12369,6 +12591,43 @@
     }
    }
   },
+  "/api/erp/qm/spc": {
+   "get": {
+    "tags": [
+     "ERP qm"
+    ],
+    "summary": "GET /api/erp/qm/spc",
+    "operationId": "get_api_erp_qm_spc",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_qm"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
   "/api/erp/qm/standards-full": {
    "get": {
     "tags": [
@@ -12658,6 +12917,43 @@
     ],
     "summary": "GET /api/erp/sfm/consumption",
     "operationId": "get_api_erp_sfm_consumption",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_sfm"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/erp/sfm/inventory-policy": {
+   "get": {
+    "tags": [
+     "ERP sfm"
+    ],
+    "summary": "GET /api/erp/sfm/inventory-policy",
+    "operationId": "get_api_erp_sfm_inventory_policy",
     "security": [
      {
       "bearer": []
@@ -15013,6 +15309,131 @@
      },
      "409": {
       "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/formulas": {
+   "get": {
+    "tags": [
+     "MES"
+    ],
+    "summary": "GET /api/formulas",
+    "operationId": "get_api_formulas",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/formulas/selftest": {
+   "get": {
+    "tags": [
+     "MES"
+    ],
+    "summary": "GET /api/formulas/selftest",
+    "operationId": "get_api_formulas_selftest",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/formulas/{id}": {
+   "post": {
+    "tags": [
+     "MES"
+    ],
+    "summary": "POST /api/formulas/{id}",
+    "operationId": "post_api_formulas_id",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    },
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
      }
     }
    }
@@ -17915,6 +18336,43 @@
         "type": "object"
        }
       }
+     }
+    }
+   }
+  },
+  "/api/orders/dispatch-analysis": {
+   "get": {
+    "tags": [
+     "MES"
+    ],
+    "summary": "GET /api/orders/dispatch-analysis",
+    "operationId": "get_api_orders_dispatch_analysis",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
      }
     }
    }

@@ -129,6 +129,50 @@ def _baseline_predict(train_rows, test_rows):
     return np.array(out)
 
 
+# ------------------------------------------------------------------------------------------------ intervals and drift
+def _intervals(res, years, level=0.8):
+    """Prediction interval from the held-out (leave-one-season-out) residuals, engine reference F36 / F38: the 10 % and
+    90 % residual quantiles. Coverage is honest: each season is judged with the quantiles of the other seasons only."""
+    a = (1 - level) / 2
+    inside, widths = [], []
+    for yr in sorted(set(years.tolist())):
+        te = years == yr
+        lo, hi = np.quantile(res[~te], [a, 1 - a])
+        inside.extend(((res[te] >= lo) & (res[te] <= hi)).tolist())
+        widths.append(hi - lo)
+    lo, hi = np.quantile(res, [a, 1 - a])
+    return {"level": level, "low": round(float(lo), 3), "high": round(float(hi), 3), "coverage": round(float(np.mean(inside)), 3),
+            "mean_width": round(float(np.mean(widths)), 3)}
+
+
+def _psi(ref, cur, bins=10):
+    """Population stability index of the current sample against the reference (Eagle reference section 15). Bins from the
+    reference quantiles, at most one per 10 current values (a small season cannot fill 10 bins), with additive (+0.5)
+    smoothing of empty bins (declared smoothing). Returns (psi, noise): noise = (k - 1)(1/n + 1/N) is the value expected
+    from sampling alone, so a shift is judged on psi - noise."""
+    ref, cur = np.asarray(ref, float), np.asarray(cur, float)
+    bins = max(2, min(bins, len(cur) // 10))
+    if len(ref) < bins or len(cur) < 5 or np.all(ref == ref[0]):
+        return None, None
+    edges = np.unique(np.quantile(ref, np.linspace(0, 1, bins + 1)[1:-1]))
+    k = len(edges) + 1
+    p = (np.bincount(np.searchsorted(edges, ref, side="left"), minlength=k) + 0.5) / (len(ref) + 0.5 * k)
+    q = (np.bincount(np.searchsorted(edges, cur, side="left"), minlength=k) + 0.5) / (len(cur) + 0.5 * k)
+    return round(float(np.sum((q - p) * np.log(q / p))), 4), round((k - 1) * (1.0 / len(cur) + 1.0 / len(ref)), 4)
+
+
+def _drift(X, years):
+    last = max(years.tolist())
+    out = []
+    for j, k in enumerate(FEATURES):
+        v, noise = _psi(X[years != last, j], X[years == last, j])
+        x = None if v is None else v - noise
+        out.append({"key": k, "label": LABELS[k], "psi": v, "noise": noise,
+                    "level": None if v is None else ("stable" if x < 0.1 else "moderate shift" if x < 0.25 else "major shift")})
+    return {"season": int(last), "against": "earlier seasons", "features": out,
+            "note": "PSI minus its sampling noise: < 0.1 stable, 0.1-0.25 moderate shift, above major shift; drift calls for review, not automatic retraining"}
+
+
 # ------------------------------------------------------------------------------------------------ scores
 def _scores(pred, y):
     e = pred - y
@@ -175,6 +219,7 @@ def yield_ml(data):
         v = _scores(p, y)
         v["crops"] = {c: _scores(p[crops == c], y[crops == c]) for c in sorted(set(crops.tolist()))}
         v["seasons"] = [dict(_scores(p[years == yr], y[years == yr]), year=int(yr)) for yr in sorted(set(years.tolist()))]
+        v["interval"] = _intervals(y - p, years)
         validation[name] = v
     n = len(y)
     base_rmse = math.sqrt(float(((preds["mlp"] - y) ** 2).sum()) / n)
@@ -206,4 +251,5 @@ def yield_ml(data):
         "settings": {"forest": trees.FOREST, "boosting": trees.BOOSTING, "mlp": {"hidden": [16, 8], "activation": "tanh", "epochs": 500,
                      "learning_rate": 0.01, "weight_decay": 0.001, "seeds": SEEDS}},
         "predictions": sample,
+        "drift": _drift(X, years),
     }
