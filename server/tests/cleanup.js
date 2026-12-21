@@ -53,6 +53,32 @@ async function erpTest(suffix) {
   return out;
 }
 
+/** the plans of erp_test.js: an annual plan with its seasons in a free year of 2040-2094 (each run takes a new one), their
+ *  lines and history, and the MES plans the approval derived from them. year: that run's year; none = every test year.
+ *  A MES plan that production orders, daily reports or CPS simulations refer to is kept (and its ERP plan with it). */
+var TEST_YEARS = [2040, 2094];
+async function testPlans(year) {
+  var range = year ? [Number(year), Number(year)] : TEST_YEARS;
+  if (!(range[0] >= TEST_YEARS[0] && range[1] <= TEST_YEARS[1])) return 0;
+  var ids = (await db.query('SELECT id FROM pl_plans WHERE year BETWEEN ? AND ?', range)).map(function (r) { return r.id; });
+  if (!ids.length) return 0;
+  var mes = (await db.query('SELECT id FROM production_plans WHERE erp_plan_id IN (?)', [ids])).map(function (r) { return r.id; });
+  if (mes.length) {
+    var used = await db.query('SELECT plan_id AS id FROM mes_production_orders WHERE plan_id IN (?) UNION SELECT five_plan_id FROM daily_reports WHERE five_plan_id IN (?) ' +
+      'UNION SELECT production_plan_id FROM cps_simulations WHERE production_plan_id IN (?)', [mes, mes, mes]);
+    if (used.length) return 'kept: MES plan(s) ' + used.map(function (r) { return r.id; }).join(', ') + ' are in use';
+    await db.query('DELETE FROM plan_tasks WHERE plan_id IN (?)', [mes]);
+    await db.query('DELETE FROM plan_resources WHERE plan_id IN (?)', [mes]);
+    await db.query('UPDATE production_plans SET parent_id = NULL WHERE id IN (?)', [mes]);
+    await db.query('DELETE FROM production_plans WHERE id IN (?)', [mes]);
+  }
+  var own = ['pl_crop_lines', 'pl_resource_lines', 'pl_target_lines', 'pl_plan_history'];
+  for (var i = 0; i < own.length; i++) await db.query('DELETE FROM ' + own[i] + ' WHERE plan_id IN (?)', [ids]);
+  await db.query('UPDATE pl_plans SET parent_id = NULL, previous_id = NULL WHERE id IN (?)', [ids]);
+  var r = await db.query('DELETE FROM pl_plans WHERE id IN (?)', [ids]);
+  return r.affectedRows;
+}
+
 /** the test device of hardware_test.ts (TST-<n>, retired through the API) with its communication log */
 async function hardwareTest(deviceId) {
   var rows = deviceId ? [{ id: deviceId }] : await db.query("SELECT id FROM iot_devices WHERE device_no LIKE 'TST-%' AND name = 'Test gateway'");
@@ -107,7 +133,7 @@ async function cpsTestDecisions(ids) {
   return r.affectedRows;
 }
 
-module.exports = { cpsTestDecisions: cpsTestDecisions, testOrders: testOrders, erpTest: erpTest, hardwareTest: hardwareTest, syncTest: syncTest, hrProfileTest: hrProfileTest, removeUser: removeUser, end: function () { db.pool.end(function () {}); } };
+module.exports = { testPlans: testPlans, cpsTestDecisions: cpsTestDecisions, testOrders: testOrders, erpTest: erpTest, hardwareTest: hardwareTest, syncTest: syncTest, hrProfileTest: hrProfileTest, removeUser: removeUser, end: function () { db.pool.end(function () {}); } };
 
 if (require.main === module) {
   (async function () {
@@ -121,6 +147,8 @@ if (require.main === module) {
     var cr = await cpsTestDecisions();
     if (cr) out.push(cr + ' CPS test decision(s) deleted');
     var o = await testOrders();
+    var tp = await testPlans();
+    if (tp) out.push(typeof tp === 'number' ? tp + ' test ERP plan(s) of 2040-2094 deleted, with their lines and MES plans' : 'test plans ' + tp);
     if (o) out.push(o + ' test production order(s) deleted, with their stock issues and records');
     console.log(out.length ? out.join('\n') : 'nothing to remove');
   })().catch(function (e) { console.error(e.message); process.exitCode = 1; }).then(function () { db.pool.end(function () {}); });

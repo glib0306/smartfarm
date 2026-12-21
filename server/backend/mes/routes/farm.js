@@ -3,6 +3,7 @@ var router = require('express').Router();
 var db = require('../../core/db');
 var auth = require('../../core/auth');
 var h = require('../../core/http');
+var agro = require('../../core/formulas/agro');
 
 var FIELD_SQL = 'SELECT f.*, c.name AS cultivar_name, c.color AS cultivar_color, d.name AS department_name FROM fields f ' +
   'JOIN cultivars c ON c.id = f.cultivar_id JOIN departments d ON d.id = f.department_id ORDER BY f.id';
@@ -82,7 +83,7 @@ router.get('/weather', auth.requireMenu('weather'), h.wrap(async function (req, 
     if (s.crop === 'rice' && s.water_level_cm < 2.5) alerts.push({ level: 'info', text: s.soil_no + ': paddy water level ' + s.water_level_cm + ' cm' });
   });
   var rain30 = hist.reduce(function (a, b) { return a + b.rainfall; }, 0);
-  var gdd30 = hist.reduce(function (a, b) { return a + Math.max(0, b.t_avg - 10); }, 0);
+  var gdd30 = hist.reduce(function (a, b) { return a + agro.gdd(b.t_avg, b.t_avg, 10); }, 0); // E-F07, base 10 °C
   res.json({ micro: micro, today: today, forecast: forecast, soil: soil, alerts: alerts,
     analysis: { rain_30d: Math.round(rain30 * 10) / 10, gdd10_30d: Math.round(gdd30), history: hist } });
 }));

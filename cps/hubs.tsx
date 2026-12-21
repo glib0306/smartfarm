@@ -12,6 +12,7 @@ import DataSourcesPage from './DataSourcesPage';
 import EnvironmentPage from './EnvironmentPage';
 import SensorsPage from './SensorsPage';
 import ModelsPage from './ModelsPage';
+import { FormulaLibrary, GreenhouseClimateTab, SensorHealthTab, WaterBalanceTab } from './EnginePage';
 
 type U = { user: any };
 
@@ -38,14 +39,18 @@ export function SourcesHub({ user }: U) {
     { key: 'overview', label: 'Overview', icon: 'overview', need: 'cps', render: () => <SourcesOverview /> },
     { key: 'register', label: 'Source Register', icon: 'list', need: 'cps', render: () => <DataSourcesPage /> },
     { key: 'environment', label: 'Weather & Micro-Climate', icon: 'thermo', need: 'cps', render: () => <EnvironmentPage /> },
-    { key: 'sensors', label: 'Field Sensors', icon: 'gauge', need: 'cps', render: () => <SensorsPage user={user} /> }
+    { key: 'sensors', label: 'Field Sensors', icon: 'gauge', need: 'cps', render: () => <SensorsPage user={user} /> },
+    { key: 'water', label: 'Water Balance', icon: 'droplet', need: 'cps', render: () => <WaterBalanceTab /> },
+    { key: 'greenhouse', label: 'Greenhouse Climate', icon: 'thermo', need: 'cps', render: () => <GreenhouseClimateTab /> },
+    { key: 'health', label: 'Sensor Health', icon: 'activity', need: 'cps', render: () => <SensorHealthTab /> }
   ]} />;
 }
 
 export function ModelsHub({ user }: U) {
   return <Hub user={user} param="page" tabs={[
     { key: 'overview', label: 'Model Overview', icon: 'overview', need: 'cps', render: () => <ModelsOverview /> },
-    { key: 'evaluation', label: 'Model Evaluation', icon: 'target', need: 'cps', render: () => <ModelsPage /> }
+    { key: 'evaluation', label: 'Model Evaluation', icon: 'target', need: 'cps', render: () => <ModelsPage /> },
+    { key: 'formulas', label: 'Formula Library', icon: 'flask', need: 'cps', render: () => <FormulaLibrary /> }
   ]} />;
 }
 

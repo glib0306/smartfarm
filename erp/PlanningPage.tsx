@@ -508,7 +508,7 @@ function Plans({ meta, suit, year, setYear, level }: {
   const years: Option[] = [];
   for (let y = new Date().getFullYear() - 3; y <= new Date().getFullYear() + 2; y++) years.push({ value: y, label: String(y) });
   return (
-    <div className="grid g-side" style={{ gridTemplateColumns: '280px 1fr' }}>
+    <div className="grid g-side g-side-280">
       <Panel title="Plan tree" extra={<Choice value={year} onChange={(v) => { setPid(''); setYear(v); }} options={years} />}>
         <PlanTree tree={tree} selected={pid} onSelect={(id) => setPid(String(id))} />
         {meta.can.edit && <div className="actions"><Button className="btn btn-primary" variant="contained" color="primary" onClick={() => setCreating(true)}>+ New annual plan</Button></div>}

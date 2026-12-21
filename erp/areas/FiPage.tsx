@@ -10,6 +10,7 @@ import { Choice, Field, Kpi, NumInput, TextInput, money, r1, useApi, useQueryPar
 import { AreaMeta, BLUE, HBars, MonthBars, ORANGE, RefSelect, RegisterTab, Registers, Row, YearSelect, d10, pct, today, useAction, useMeta } from '../../server/frontend/src/components/kit';
 import { CategoryLine, CropCost, FiCosts, FiOverview, FiValuation, Settlement as SettlementData } from './types';
 import AreaOverview from '../AreaOverview';
+import { FinanceIndicators } from './Analytics';
 
 const INCOME = ['seed_sales', 'grain_sales', 'product_sales', 'subsidy', 'services', 'other_income'];
 const EXPENSE = ['labour', 'procurement', 'machinery', 'maintenance', 'water_power', 'research', 'overhead', 'tax', 'other_expense'];
@@ -196,12 +197,13 @@ export default function FiPage() {
   return (
     <div>
       <PageTitle right={['overview', 'costs'].indexOf(tab) >= 0 ? <YearSelect value={year} onChange={setYear} /> : null}>Finance</PageTitle>
-      <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'costs', label: 'Production cost' }, { key: 'valuation', label: 'Stock valuation' },
+      <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'costs', label: 'Production cost' }, { key: 'valuation', label: 'Stock valuation' }, { key: 'indicators', label: 'Indicators' },
         { key: 'cash', label: 'Cash book' }, { key: 'budgets', label: 'Budgets & funding' }, { key: 'prices', label: 'Prices & unit costs' },
         { key: 'settlement', label: 'Year settlement' }]} active={tab} onChange={setTab} />
       {tab === 'overview' && <><AreaOverview area="fi" /><div className="area-details"><Overview year={year} key={'o' + key} /></div></>}
       {tab === 'costs' && <Costs year={year} />}
       {tab === 'valuation' && <Valuation />}
+      {tab === 'indicators' && <FinanceIndicators />}
       {tab === 'cash' && (meta ? (
         <Panel title="Cash book" extra={<Button className="btn btn-primary" variant="contained" color="primary" onClick={() => setEntry(true)}>+ Entry</Button>}>
           <RegisterTab area="fi" reg="transactions" meta={meta} reloadKey={key} />

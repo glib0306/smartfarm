@@ -309,6 +309,8 @@ async function main() {
   // the test user, role, unit and variety are not kept in the farm database (the API only deactivates or withdraws them)
   var cleanup = require('./cleanup');
   var removed = await cleanup.erpTest(SUFFIX);
+  var plansGone = await cleanup.testPlans(tyear);
+  check('the test plans of ' + tyear + ' are removed afterwards', typeof plansGone === 'number' && plansGone > 0, plansGone);
   cleanup.end();
   check('test records removed from the farm database', removed.length >= 3 && removed.every(function (r) { return /deleted/.test(r); }), removed);
 

@@ -78,6 +78,8 @@ function MapCard() {
   const [crops, setCrops] = useState(true);
   const [eq, setEq] = useState(true);
   const [labels, setLabels] = useState(true);
+  // the layer list folds up; on a phone it starts folded so the small map stays visible
+  const [layersOpen, setLayersOpen] = useState(() => !(window.matchMedia && window.matchMedia('(max-width: 700px)').matches));
   return (
     <Panel title="Farm Map (GeoJSON)" className="erp-card span2" extra={<Link className="small" to="/mes/map">Open map ›</Link>}>
       {!home ? <Loading /> : (
@@ -89,10 +91,12 @@ function MapCard() {
             {eq && home.equipment.map((e) => <MapMarker key={e.id} x={e.x} y={e.y} r={6} color={EQ[e.status] || '#888'} title={`${e.designation} (${e.equipment_no}): ${e.status}`} />)}
           </FarmMap>
           <div className="mes-layers" role="group" aria-label="Map layers">
-            <b>Layers</b>
+            <button type="button" className="mes-layers-head" onClick={() => setLayersOpen(!layersOpen)} aria-expanded={layersOpen}>Layers <span aria-hidden="true">{layersOpen ? '▴' : '▾'}</span></button>
+            {layersOpen && <>
             <FormControlLabel disableTypography sx={{ m: 0 }} label={'Fields by crop'} control={<Checkbox size="small" sx={{ p: 0.25 }} checked={crops} onChange={(e) => setCrops(e.target.checked)} />} />
             <FormControlLabel disableTypography sx={{ m: 0 }} label={'Equipment'} control={<Checkbox size="small" sx={{ p: 0.25 }} checked={eq} onChange={(e) => setEq(e.target.checked)} />} />
             <FormControlLabel disableTypography sx={{ m: 0 }} label={'Labels'} control={<Checkbox size="small" sx={{ p: 0.25 }} checked={labels} onChange={(e) => setLabels(e.target.checked)} />} />
+            </>}
           </div>
         </div>
       )}
@@ -211,10 +215,10 @@ function Summary({ rows, date }: { rows: Dashboard['summary']; date: string | nu
   return (
     <Panel title={'Daily Production Summary' + (date ? ' (' + date + ')' : '')} className="erp-card" extra={<Link className="small" to="/mes/diary">Daily ›</Link>}>
       {!rows.length ? <div className="chart-empty">No daily report yet</div> : (
-        <Table size="small" className="table erp-table">
+        <div className="table-x"><Table size="small" className="table erp-table">
           <TableHead><TableRow><TableCell>Unit</TableCell><TableCell>Crop</TableCell><TableCell align="right">Plan</TableCell><TableCell align="right">Done</TableCell><TableCell>Progress</TableCell></TableRow></TableHead>
           <TableBody>{rows.map((r, i) => <TableRow key={i}><TableCell>{r.unit}</TableCell><TableCell>{r.crop}</TableCell><TableCell align="right">{num(r.plan, 2)}</TableCell><TableCell align="right">{num(r.done, 2)}</TableCell><TableCell><CellBar pct={r.pct} /></TableCell></TableRow>)}</TableBody>
-        </Table>
+        </Table></div>
       )}
     </Panel>
   );

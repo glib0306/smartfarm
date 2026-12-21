@@ -18,6 +18,7 @@ import { Choice, Field, Kpi, NumInput, TextInput, money, r1, useApi, useQueryPar
 import { AreaMeta, BLUE, HBars, MonthBars, ORANGE, Period, RefSelect, RegisterTab, Registers, Row, YearSelect, d10, daysAgo, today, useAction, useMeta } from '../../server/frontend/src/components/kit';
 import { BatchTrace, Consumption as ConsumptionData, Id, Material, Procurement, Recall, SeedBatch, SeedPlan as SeedPlanData, SfmOverview, StockLine, StockMove } from './types';
 import AreaOverview from '../AreaOverview';
+import { InventoryPolicy, SupplierScores } from './Analytics';
 
 type OnBatch = { onBatch: (id: Id) => void };
 interface PoLine { material_id: Id | string; qty: number | ''; unit_price: number | '' | null }
@@ -441,7 +442,7 @@ export default function SfmPage() {
     <div>
       <PageTitle>Seed &amp; farming materials</PageTitle>
       <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'stock', label: 'Stock & movements' }, { key: 'batches', label: 'Seed batches' },
-        { key: 'purchasing', label: 'Purchase orders' }, { key: 'seedplan', label: 'Seed plan' }, { key: 'consumption', label: 'Consumption' },
+        { key: 'purchasing', label: 'Purchase orders' }, { key: 'seedplan', label: 'Seed plan' }, { key: 'consumption', label: 'Consumption' }, { key: 'policy', label: 'Inventory policy' }, { key: 'suppliers', label: 'Supplier scores' },
         { key: 'registers', label: 'Registers' }]} active={tab} onChange={setTab} />
       {tab === 'overview' && <><AreaOverview area="sfm" /><div className="area-details"><Overview onBatch={openBatch} /></div></>}
       {tab === 'stock' && (materials ? <Stock meta={meta} materials={materials} onBatch={openBatch} /> : <Loading />)}
@@ -452,6 +453,8 @@ export default function SfmPage() {
       ) : <Loading />)}
       {tab === 'seedplan' && <SeedPlan />}
       {tab === 'consumption' && <Consumption />}
+      {tab === 'policy' && <InventoryPolicy />}
+      {tab === 'suppliers' && <SupplierScores />}
       {tab === 'registers' && <Registers area="sfm" meta={meta} regs={['materials', 'warehouses', 'suppliers', 'batches']}
         extra={{ batches: { onOpen: (r) => openBatch(r.id) },
           suppliers: { actions: (r) => <Button className="btn" title="Every batch bought from this supplier and all grown from them: stock and customers" onClick={() => setRecallOf(r.id)}>Forward trace</Button> } }} />}

@@ -548,13 +548,46 @@ function MonitorTab() {
   );
 }
 
+// sequencing of the open orders by four dispatching rules (Eagle reference §7): GET /api/orders/dispatch-analysis
+interface DispatchRule { rule: string; makespan_h: number; weighted_tardiness_h: number; late: number; sequence: string[] }
+const RULE_LABEL: Record<string, string> = { FIFO: 'First in, first out', SPT: 'Shortest work first', EDD: 'Earliest due date', CR: 'Critical ratio' };
+function SequencingTab() {
+  const [d] = useApi<{ day: string; orders: number; rules: DispatchRule[]; best?: string; note: string }>('/orders/dispatch-analysis');
+  if (!d) return <Loading />;
+  if (!d.rules.length) return <Panel title="Sequencing"><p className="muted">{d.note}</p></Panel>;
+  const best = d.rules.find((x) => x.rule === d.best) || d.rules[0];
+  return (
+    <div>
+      <div className="kpi-row">
+        <Kpi label="Open orders" value={d.orders} sub={'up to ' + d.day} />
+        <Kpi label="Best rule" value={best.rule} sub={RULE_LABEL[best.rule] || ''} />
+        <Kpi label="Weighted tardiness" value={r1(best.weighted_tardiness_h)} unit="h" sub={best.late + ' orders late'} />
+        <Kpi label="All done after" value={r1(best.makespan_h)} unit="h" />
+      </div>
+      <div className="grid g2">
+        <Panel title="Rules compared">
+          <DataTable rows={d.rules} rowKey={(x) => x.rule} selectedKey={best.rule} columns={[
+            { key: 'rule', label: 'Rule', render: (x) => <span>{x.rule} <span className="muted small">{RULE_LABEL[x.rule] || ''}</span></span> },
+            { key: 'makespan_h', label: 'Makespan h', align: 'right', render: (x) => r1(x.makespan_h) },
+            { key: 'weighted_tardiness_h', label: 'Tardiness h', align: 'right', render: (x) => r1(x.weighted_tardiness_h) },
+            { key: 'late', label: 'Late', align: 'right' }]} />
+        </Panel>
+        <Panel title={'Order sequence by ' + best.rule}>
+          <ol className="small">{best.sequence.map((o) => <li key={o}>{o}</li>)}</ol>
+        </Panel>
+      </div>
+      <p className="small muted">{d.note}</p>
+    </div>
+  );
+}
+
 export default function Orders({ user }: { user: any }) {
   const [tab, setTab] = useQueryParam('view', 'orders');
   return (
     <div>
       <PageTitle>Production orders</PageTitle>
-      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'orders', label: 'Daily orders' }, { key: 'monitor', label: 'Monitoring & ERP report' }]} />
-      <div style={{ marginTop: 12 }}>{tab === 'monitor' ? <MonitorTab /> : <OrdersTab me={user} />}</div>
+      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'orders', label: 'Daily orders' }, { key: 'monitor', label: 'Monitoring & ERP report' }, { key: 'sequence', label: 'Sequencing' }]} />
+      <div style={{ marginTop: 12 }}>{tab === 'monitor' ? <MonitorTab /> : tab === 'sequence' ? <SequencingTab /> : <OrdersTab me={user} />}</div>
     </div>
   );
 }

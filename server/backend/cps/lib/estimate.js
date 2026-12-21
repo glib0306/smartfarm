@@ -4,6 +4,7 @@
 // measured (from a sensor or survey), predicted (model output) or planned (ERP plan).
 var db = require('../../core/db');
 var dates = require('../../core/dates');
+var agro = require('../../core/formulas/agro');
 
 var STAGES = {
   rice: [[0.15, 'Seedling'], [0.35, 'Tillering'], [0.55, 'Panicle initiation'], [0.7, 'Heading'], [0.85, 'Grain filling'], [9, 'Maturity']],
@@ -118,7 +119,7 @@ async function loadContext() {
 function gdd(ctx, f) {
   var sow = String(f.sowing_date).slice(0, 10);
   var sum = 0;
-  ctx.weather.forEach(function (w) { if (String(w.obs_date).slice(0, 10) >= sow) sum += Math.max(0, w.t_avg - f.base_temp); });
+  ctx.weather.forEach(function (w) { if (String(w.obs_date).slice(0, 10) >= sow) sum += agro.gdd(w.t_avg, w.t_avg, f.base_temp); }); // E-F07 on the daily mean
   return sum;
 }
 

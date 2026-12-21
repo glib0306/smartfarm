@@ -1,5 +1,7 @@
 // Runs every test in order: node server/tests/run_all.js [port]
 // The API tests need the SmartFarm server running (npm start) on a freshly imported database (npm run db:import).
+// They write records (plans, orders, users ...): on the farm computer use run_isolated.js (npm run test:isolated), which
+// runs this file against a scratch database and a server of its own, so the farm database is never touched.
 var spawnSync = require('child_process').spawnSync;
 var path = require('path');
 var port = process.argv[2] || process.env.APP_PORT || '4000';

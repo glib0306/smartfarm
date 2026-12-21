@@ -14,6 +14,7 @@ import { Choice, money, r1, useApi, useQueryParam } from '../../server/frontend/
 import { AreaMeta, KpiTiles, Period, RegisterTab, ReportTable, YearSelect, d10, downloadCsv, today, useAction, useMeta } from '../../server/frontend/src/components/kit';
 import { AnnualReport, Analysis as AnalysisData, MrOverview, Performance as PerformanceData } from './types';
 import AreaOverview from '../AreaOverview';
+import { FieldResults, Forecasts } from './Analytics';
 
 const AREA_NAMES: Record<string, string> = { production: 'Production', labour: 'Labour', equipment: 'Equipment', materials: 'Materials', water: 'Water', finance: 'Finance',
   procurement: 'Procurement', season: 'Season', quality: 'Quality', technology: 'Technology', annual: 'Annual' };
@@ -133,11 +134,13 @@ export default function MrPage() {
   return (
     <div>
       <PageTitle>Management review</PageTitle>
-      <Tabs tabs={[{ key: 'overview', label: 'Key figures' }, { key: 'analysis', label: 'Analysis' }, { key: 'performance', label: 'Unit performance' },
+      <Tabs tabs={[{ key: 'overview', label: 'Key figures' }, { key: 'analysis', label: 'Analysis' }, { key: 'performance', label: 'Unit performance' }, { key: 'fields', label: 'Field results' }, { key: 'forecast', label: 'Forecasts' },
         { key: 'annual', label: 'Annual report' }, { key: 'reviews', label: 'Reviews' }]} active={tab} onChange={setTab} />
       {tab === 'overview' && <><AreaOverview area="mr" /><div className="area-details"><Overview /></div></>}
       {tab === 'analysis' && <Analysis />}
       {tab === 'performance' && <Performance />}
+      {tab === 'fields' && <FieldResults />}
+      {tab === 'forecast' && <Forecasts />}
       {tab === 'annual' && <Annual />}
       {tab === 'reviews' && <Reviews meta={meta} />}
     </div>

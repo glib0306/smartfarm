@@ -86,13 +86,16 @@ async function main(): Promise<void> {
     check('a farmer may not post readings', (await call('POST', '/cps/ingest', { sensor_no: 'MS-01', readings: [{ metric: 'temperature', value: 20 }] }, farmer)).status === 403);
 
     // ---- a gateway batch: one record per sensor and reading; results per record, in the order sent
+    // time stamps at seconds 17, 27 and 37: the simulator records these sensors on whole minutes, and a reading it already
+    // stored at the same second would count as a duplicate
+    const B = -5000 - new Date(Date.now() - 5000e3).getSeconds() + 17;
     const bt = await device({ records: [
-      { sensor_no: 'MS-02', readings: [{ metric: 'temperature', value: 17.1, measured_at: ts(-5000) }] },
-      { sensor_no: 'MS-03', readings: [{ metric: 'temperature', value: 16.2, measured_at: ts(-5000) }] },
-      { sensor_no: 'MS-02', readings: [{ metric: 'temperature', value: 17.2, measured_at: ts(-4990) }, { metric: 'temperature', value: 999, measured_at: ts(-4980) }] },
+      { sensor_no: 'MS-02', readings: [{ metric: 'temperature', value: 17.1, measured_at: ts(B) }] },
+      { sensor_no: 'MS-03', readings: [{ metric: 'temperature', value: 16.2, measured_at: ts(B) }] },
+      { sensor_no: 'MS-02', readings: [{ metric: 'temperature', value: 17.2, measured_at: ts(B + 10) }, { metric: 'temperature', value: 999, measured_at: ts(B + 20) }] },
       { sensor_no: 'XX-99', readings: [{ metric: 'temperature', value: 1 }] },
       { sensor_no: 'MS-03', readings: [] },
-      { sensor_no: 'MS-02', readings: [{ metric: 'temperature', value: 17.1, measured_at: ts(-5000) }] }
+      { sensor_no: 'MS-02', readings: [{ metric: 'temperature', value: 17.1, measured_at: ts(B) }] }
     ] });
     const res6 = bt.body.results || [];
     check('batch: one result per record, in order', bt.status === 200 && res6.length === 6 && res6.map((x: any) => x.sensor_no).join() === 'MS-02,MS-03,MS-02,XX-99,MS-03,MS-02', bt.body);

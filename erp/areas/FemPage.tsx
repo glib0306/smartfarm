@@ -20,6 +20,7 @@ import { AreaMeta, BLUE, HBars, MonthBars, Period, RefSelect, RegisterTab, Regis
 import { DueTask, FemOverview, FemUtilisation, Id, MachineCardData, User } from './types';
 import { FemInspections } from './ErpExtras';
 import AreaOverview from '../AreaOverview';
+import { Reliability } from './Analytics';
 
 type OnMachine = { onMachine: (id: Id) => void };
 interface Part { material_id: string; warehouse_id: string; qty: number | '' }
@@ -268,11 +269,12 @@ export default function FemPage({ user }: { user: User }) {
   return (
     <div>
       <PageTitle>Farm equipment management</PageTitle>
-      <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'utilisation', label: 'Utilisation' }, { key: 'maintenance', label: 'Maintenance' },
+      <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'utilisation', label: 'Utilisation' }, { key: 'maintenance', label: 'Maintenance' }, { key: 'reliability', label: 'Reliability' },
         { key: 'workorders', label: 'Work orders' }, { key: 'acquisitions', label: 'Acquisitions' }, { key: 'inspections', label: 'Inspection & draught' }, { key: 'registers', label: 'Registers' }]} active={tab} onChange={setTab} />
       {tab === 'overview' && <><AreaOverview area="fem" /><div className="area-details"><Overview onMachine={open} /></div></>}
       {tab === 'utilisation' && <Utilisation onMachine={open} />}
       {tab === 'maintenance' && <Maintenance onMachine={open} />}
+      {tab === 'reliability' && <Reliability />}
       {tab === 'workorders' && <WorkOrders meta={meta} onMachine={open} />}
       {tab === 'acquisitions' && <Acquisitions meta={meta} user={user} />}
       {tab === 'inspections' && <FemInspections meta={meta} />}

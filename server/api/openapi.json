@@ -8897,6 +8897,43 @@
     }
    }
   },
+  "/api/erp/mr/field-results": {
+   "get": {
+    "tags": [
+     "ERP mr"
+    ],
+    "summary": "GET /api/erp/mr/field-results",
+    "operationId": "get_api_erp_mr_field_results",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_mr"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
   "/api/erp/mr/forecast": {
    "get": {
     "tags": [
@@ -13720,6 +13757,43 @@
     ],
     "summary": "GET /api/erp/sfm/stock",
     "operationId": "get_api_erp_sfm_stock",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "x-permissions": [
+     "erp_sfm"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK (JSON)"
+     },
+     "400": {
+      "description": "Invalid input or a reference to a record that does not exist"
+     },
+     "401": {
+      "description": "Not signed in, or a wrong device key"
+     },
+     "403": {
+      "description": "The account lacks the permission"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Refused by a business rule, or the record is still used"
+     }
+    }
+   }
+  },
+  "/api/erp/sfm/supplier-scores": {
+   "get": {
+    "tags": [
+     "ERP sfm"
+    ],
+    "summary": "GET /api/erp/sfm/supplier-scores",
+    "operationId": "get_api_erp_sfm_supplier_scores",
     "security": [
      {
       "bearer": []

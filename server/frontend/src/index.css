@@ -29,7 +29,7 @@ button, input, select, textarea { font: inherit; }
 h2, h3 { margin: 0; }
 
 /* ---------- app shell */
-.app { display: grid; grid-template-rows: 56px 1fr; grid-template-columns: 236px 1fr; height: 100vh; }
+.app { display: grid; grid-template-rows: 56px 1fr; grid-template-columns: 236px minmax(0, 1fr); height: 100vh; }
 .header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 0 14px 0 0;
   background: var(--brand); color: var(--brand-ink); box-shadow: var(--shadow); z-index: 5; }
 .header .brand { width: 236px; flex: none; display: flex; align-items: center; gap: 10px; padding-left: 16px; color: #fff; text-decoration: none;
@@ -107,12 +107,15 @@ html.sf-dark .notif-alarm.sev-serious .tag, html.sf-dark .notif-alarm.sev-critic
 .panel-extra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .panel-body { padding: 12px 14px; min-height: 0; flex: 1; }
 .grid { display: grid; gap: 12px; }
-.g2 { grid-template-columns: 1fr 1fr; }
-.g3 { grid-template-columns: repeat(3, 1fr); }
-.g-side { grid-template-columns: 360px 1fr; }
-.g-side-r { grid-template-columns: 1fr 380px; }
+/* minmax(0, 1fr): a column may shrink below its content's width, so a wide table or tile row wraps or scrolls inside its panel
+   instead of pushing the page wider than the window */
+.g2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-side { grid-template-columns: 360px minmax(0, 1fr); }
+.g-side.g-side-280 { grid-template-columns: 280px minmax(0, 1fr); }
+.g-side-r { grid-template-columns: minmax(0, 1fr) 380px; }
 .span2 { grid-column: span 2; }
-@media (max-width: 1100px) { .g2, .g3, .g-side, .g-side-r { grid-template-columns: 1fr; } .span2 { grid-column: auto; } }
+@media (max-width: 1100px) { .g2, .g3, .g-side, .g-side.g-side-280, .g-side-r { grid-template-columns: minmax(0, 1fr); } .span2 { grid-column: auto; } }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .muted { color: var(--ink-3); }
 .small { font-size: 12px; }
@@ -133,6 +136,7 @@ html.sf-dark .notif-alarm.sev-serious .tag, html.sf-dark .notif-alarm.sev-critic
 select:not(.MuiInputBase-input), input[type=text]:not(.MuiInputBase-input), input[type=number]:not(.MuiInputBase-input), input[type=password]:not(.MuiInputBase-input), input[type=date]:not(.MuiInputBase-input) { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: #fff; color: var(--ink); }
 input.cell { width: 90px; }
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 10px; flex-wrap: wrap; }
+.MuiTabs-root.tabs { flex-wrap: nowrap; } /* an overflowing bar scrolls; its scroll arrows stay on the same line */
 .tab { border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tab.active { color: var(--brand); border-bottom-color: var(--brand-2); font-weight: 600; }
 .tabs-small .tab { padding: 5px 10px; font-size: 13px; }
@@ -306,8 +310,8 @@ a.kpi-card:hover { background: #f4faf5; }
 .kpi-card .v.sm { font-size: 17px; }
 .kpi-card .v small { font-size: 13px; font-weight: 400; color: var(--ink-3); }
 .kpi-card .s { font-size: 11.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.dash-main { grid-template-columns: 1fr 360px; }
-@media (max-width: 1100px) { .dash-main { grid-template-columns: 1fr; } }
+.dash-main { grid-template-columns: minmax(0, 1fr) 360px; }
+@media (max-width: 1100px) { .dash-main { grid-template-columns: minmax(0, 1fr); } }
 .alarm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
 .alarm-list li { display: flex; gap: 8px; font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: var(--surface-2); border-left: 3px solid var(--ink-3); }
 .alarm-list li.al-error { border-left-color: var(--bad); background: #fdf1f1; }
@@ -362,8 +366,8 @@ a.kpi-card:hover { background: #f4faf5; }
 .timeline li::before { content: ''; position: absolute; left: -5px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-2); }
 
 /* ---------------------------------------------------------------- MES production orders (phase 3) */
-.orders-split { grid-template-columns: 1fr 480px; }
-@media (max-width: 1100px) { .orders-split { grid-template-columns: 1fr; } }
+.orders-split { grid-template-columns: minmax(0, 1fr) 480px; }
+@media (max-width: 1100px) { .orders-split { grid-template-columns: minmax(0, 1fr); } }
 .pill-scheduled, .pill-ready { background: #e3edf9; color: #1f4f86; }
 .pill-paused, .pill-delayed { background: #fbe1e1; color: #a12a2a; }
 .pill-cancelled { background: #eceff1; color: #546069; }
@@ -430,6 +434,11 @@ pre.code { background: var(--surface-2); border: 1px solid var(--line); border-r
 .pill-suspect, .pill-fair, .pill-low_SPAD, .pill-acknowledged, .pill-maintenance, .pill-warning { background: #fff2cc; color: #7a5a00; }
 .pill-ahead { background: #e3edf9; color: #1f4f86; }
 .pill-unknown, .pill-cleared, .pill-dismissed, .pill-expired, .pill-no_data, .pill-no_survey, .pill-out_of_service, .pill-info { background: #eceff1; color: #546069; }
+/* the formula-based analyses: their result states and markers */
+.pill-in_control, .pill-best, .pill-OK { background: #dff3e4; color: #1e6b33; }
+.pill-reorder, .pill-signal, .pill-stress { background: #fbe1e1; color: #a12a2a; }
+.pill-ESTIMATED, .pill-STALE, .pill-irrigate, .pill-check_probe { background: #fff2cc; color: #7a5a00; }
+.pill-NOT_APPLICABLE { background: #eceff1; color: #546069; }
 
 /* ---- server console: devices, ACS, backup (phase 6) */
 .mono { font-family: Consolas, 'Courier New', monospace; }
@@ -476,8 +485,8 @@ ul.tight li { margin: 0; }
 body.erp-body { background: #f3f6f4; }
 .tab-ico { display: none; }
 .user-btn .caret { font-size: 11px; opacity: .7; margin-left: 2px; }
-.app.theme-erp { grid-template-rows: 64px 1fr; grid-template-columns: var(--nav-w, 272px) 1fr; background: #f3f6f4; }
-.app.theme-erp.no-nav { grid-template-columns: 1fr; }
+.app.theme-erp { grid-template-rows: 64px 1fr; grid-template-columns: var(--nav-w, 272px) minmax(0, 1fr); background: #f3f6f4; }
+.app.theme-erp.no-nav { grid-template-columns: minmax(0, 1fr); }
 .erp-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; background: #fff; border-bottom: 1px solid #e3e9e5; padding: 0 18px 0 0; z-index: 5; }
 .erp-logo { width: var(--nav-w, 272px); flex: none; display: flex; align-items: center; gap: 10px; padding-left: 18px; color: var(--ink); text-decoration: none; }
 .erp-logo .mark { display: inline-flex; }
@@ -693,8 +702,11 @@ a.erp-kpi:hover { border-color: #bfe3c8; }
 .ms-txt > b small { font-size: 12px; color: var(--ink-3); font-weight: 600; }
 .ms-s { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
 .mes-map { position: relative; }
-.mes-layers { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.94); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; box-shadow: 0 2px 10px rgba(0,0,0,.15); z-index: 2; }
+.mes-layers { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.94); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; box-shadow: 0 2px 10px rgba(0,0,0,.15); z-index: 2; }
 .mes-layers label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.mes-layers-head { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
+/* a table that may be wider than its panel on a phone scrolls inside its own box, not the page */
+.table-x { overflow-x: auto; max-width: 100%; }
 .mes-exec { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .mes-exec li { display: grid; grid-template-columns: minmax(0, 1fr) 130px auto; gap: 10px; align-items: center; font-size: 13px; }
 .mes-exec .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1277,6 +1289,12 @@ kbd { font: 600 10.5px/1 "Segoe UI", Roboto, Arial, sans-serif; padding: 3px 6px
   .erp-hills { opacity: .3; }
   .erp-kpis, .erp-kpis.five, .erp-kpis.six { grid-template-columns: 1fr 1fr; }
   .ui-theme-menu { position: fixed; left: 10px; right: 10px; width: auto; top: 60px; }
+  /* phones: a table or a row of cards wider than its panel scrolls inside the panel, never the whole page */
+  .panel-body { overflow-x: auto; }
+  .srv-top { grid-template-columns: minmax(0, 1fr); }
+  .cps-srccards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mes-setcards, .cps-setcards { grid-template-columns: minmax(0, 1fr); }
+  .cps-repcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .erp-page, .ui-palette, .ui-palette-back, .erp-nav-back, .app.theme-erp.nav-open > .erp-nav { animation: none; }
@@ -1649,6 +1667,10 @@ html.sf-dark .pill-offline, html.sf-dark .pill-behind, html.sf-dark .pill-poor, 
 html.sf-dark .pill-suspect, html.sf-dark .pill-fair, html.sf-dark .pill-low_SPAD, html.sf-dark .pill-acknowledged, html.sf-dark .pill-maintenance, html.sf-dark .pill-warning { background: hsla(45, 70%, 42%, 0.26); color: hsla(44, 80%, 74%, 1); }
 html.sf-dark .pill-ahead { background: hsla(213, 65%, 42%, 0.26); color: hsla(212, 62%, 74%, 1); }
 html.sf-dark .pill-unknown, html.sf-dark .pill-cleared, html.sf-dark .pill-dismissed, html.sf-dark .pill-expired, html.sf-dark .pill-no_data, html.sf-dark .pill-no_survey, html.sf-dark .pill-out_of_service, html.sf-dark .pill-info { background: rgb(31, 42, 36); color: #a3b3a9; }
+html.sf-dark .pill-in_control, html.sf-dark .pill-best, html.sf-dark .pill-OK { background: hsla(135, 45%, 42%, 0.26); color: hsla(136, 56%, 74%, 1); }
+html.sf-dark .pill-reorder, html.sf-dark .pill-signal, html.sf-dark .pill-stress { background: hsla(0, 70%, 42%, 0.26); color: hsla(0, 59%, 74%, 1); }
+html.sf-dark .pill-ESTIMATED, html.sf-dark .pill-STALE, html.sf-dark .pill-irrigate, html.sf-dark .pill-check_probe { background: hsla(45, 70%, 42%, 0.26); color: hsla(44, 80%, 74%, 1); }
+html.sf-dark .pill-NOT_APPLICABLE { background: rgb(31, 42, 36); color: #a3b3a9; }
 html.sf-dark .text-good { color: hsla(138, 59%, 74%, 1); }
 html.sf-dark .acs-card { background: rgb(24, 33, 28); border: 1px solid var(--line, rgba(255, 255, 255, 0.11)); }
 html.sf-dark .mode-tag { background: rgb(31, 42, 36); color: #c9d6ce; }

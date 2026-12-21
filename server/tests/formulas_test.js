@@ -85,20 +85,51 @@ async function api() {
   check('CPS sensor health checks series', r.status === 200 && r.body.series_checked > 0 && Array.isArray(r.body.findings), r.status);
 
   var erp = [['/erp/sfm/inventory-policy', 'materials'], ['/erp/fem/reliability', 'equipment'], ['/erp/qm/spc', 'parameters'],
-    ['/erp/mr/forecast', 'series'], ['/erp/fi/indicators', 'gross_margin_pct'], ['/orders/dispatch-analysis', 'rules']];
+    ['/erp/mr/forecast', 'series'], ['/erp/fi/indicators', 'gross_margin_pct'], ['/orders/dispatch-analysis', 'rules'],
+    ['/erp/mr/field-results', 'fields'], ['/erp/sfm/supplier-scores', 'suppliers']];
   for (var i = 0; i < erp.length; i++) {
     r = await call('GET', erp[i][0], null, tok);
     check('GET ' + erp[i][0] + ' answers with ' + erp[i][1], r.status === 200 && r.body && r.body[erp[i][1]] !== undefined, r.status);
   }
+  r = await call('GET', '/erp/mr/field-results', null, tok);
+  if (r.status === 200 && r.body.fields.length) {
+    var f0 = r.body.fields.filter(function (f) { return f.revenue !== null; })[0];
+    // E-F30 recomputed: gross margin = seed value - variable cost; yield gap = attainable - observed
+    check('field results: gross margin = seed value - variable cost', f0 && Math.abs(f0.revenue - f0.variable_cost - f0.gross_margin) <= 1, f0);
+    check('field results: yield gap = attainable - observed', r.body.fields.every(function (f) { return f.yield_gap_t_ha === null || Math.abs(f.attainable_t_ha - f.yield_t_ha - f.yield_gap_t_ha) < 0.011; }));
+    check('field results: water-use efficiency = harvest kg / irrigation m3', r.body.departments.every(function (d) { return d.wue_kg_m3 === null || Math.abs(d.tonnes * 1000 / d.irrigation_m3 - d.wue_kg_m3) < 0.01; }), r.body.departments);
+  }
+  r = await call('GET', '/erp/sfm/supplier-scores', null, tok);
+  if (r.status === 200) {
+    var sc = r.body.suppliers.filter(function (s) { return s.score !== null; });
+    check('supplier scores: 0..100, ranked best first, only suppliers with a delivery', sc.every(function (s, i) { return s.score >= 0 && s.score <= 100 && s.deliveries > 0 && (i === 0 || sc[i - 1].score >= s.score); }), sc);
+    check('supplier scores: blocked suppliers are not scored', r.body.suppliers.filter(function (s) { return s.status === 'blocked'; }).every(function (s) { return s.score === null; }));
+  }
   r = await call('GET', '/erp/mr/forecast?series=power', null, tok);
   check('power forecast: a best model, a forecast and an interval', r.status === 200 && r.body.best && Array.isArray(r.body.forecast), r.body && Object.keys(r.body));
+  if (r.status === 200 && r.body.history) {
+    // a metered series ends at its last complete week: the current week, still being read, is left out
+    var lastWeek = r.body.history[r.body.history.length - 1].period;
+    var monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var mondayYmd = monday.getFullYear() + '-' + String(monday.getMonth() + 1).padStart(2, '0') + '-' + String(monday.getDate()).padStart(2, '0');
+    check('power history ends before the current week', lastWeek < mondayYmd, lastWeek);
+    check('a left-out partial week is stated', r.body.note === null || /left out/.test(r.body.note), r.body.note);
+  }
+  r = await call('GET', '/cps/water-balance', null, tok);
+  if (r.status === 200) {
+    var upland = r.body.fields.filter(function (f) { return f.crop !== 'rice'; });
+    check('upland fields: probe disagreements counted, a check with probe and model depletion when the latest disagrees',
+      upland.every(function (f) { return typeof f.probe_conflicts === 'number' && (f.probe_check === null || (typeof f.probe_check.probe_mm === 'number' && typeof f.probe_check.model_mm === 'number' && f.probe_check.hint)); }),
+      upland.slice(0, 2));
+    check('paddy fields: root-zone depletion not applicable', r.body.fields.filter(function (f) { return f.crop === 'rice'; }).every(function (f) { return f.status === 'NOT_APPLICABLE'; }));
+  }
   r = await call('GET', '/erp/mr/forecast?series=nope', null, tok);
   check('unknown forecast series is refused', r.status >= 400 && r.status < 500, r.status);
   r = await call('GET', '/decision/fertility', null, tok);
   check('MES fertility uses Penman-Monteith ET0', r.status === 200 && /penman/i.test(String(r.body.et0_method || '')), r.body && r.body.et0_method);
 
   if (ftok) {
-    var closed = ['/cps/water-balance', '/erp/sfm/inventory-policy', '/erp/fem/reliability', '/erp/qm/spc', '/erp/mr/forecast', '/erp/fi/indicators'];
+    var closed = ['/cps/water-balance', '/erp/sfm/inventory-policy', '/erp/fem/reliability', '/erp/qm/spc', '/erp/mr/forecast', '/erp/fi/indicators', '/erp/mr/field-results', '/erp/sfm/supplier-scores'];
     for (var k = 0; k < closed.length; k++) {
       r = await call('GET', closed[k], null, ftok);
       check('a farmer is refused ' + closed[k], r.status === 403, r.status);

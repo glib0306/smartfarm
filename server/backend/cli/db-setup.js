@@ -95,6 +95,11 @@ async function importSql(file) {
     // the script creates `smartfarm`; another configured name (tests) is put in its place
     return /^(DROP DATABASE|CREATE DATABASE|USE)\b/i.test(s) ? s.replace(/`smartfarm`/g, '`' + name + '`') : s;
   });
+  // a dump of the tables only (a Navicat or phpMyAdmin export of one database) neither creates nor selects a database:
+  // drop and create the configured one and select it first, as this command promises
+  if (!stmts.some(function (s) { return /^USE\b/i.test(s); })) {
+    stmts.unshift('DROP DATABASE IF EXISTS `' + name + '`', 'CREATE DATABASE `' + name + '` CHARACTER SET utf8 COLLATE utf8_general_ci', 'USE `' + name + '`');
+  }
   var c;
   try { c = await connect(false); } catch (e) { return out({ ok: false, step: 'connect', code: e.code, message: e.message }); }
   var started = Date.now();

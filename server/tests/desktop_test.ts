@@ -1,8 +1,8 @@
 // Phase 7 desktop app test: node server/tests/ts-run.js server/tests/desktop_test.ts
 // Starts the Electron app hidden (SMARTFARM_HIDDEN=1) with its own settings folder and drives it through the remote
 // debugging port. Needs MySQL / MariaDB on 127.0.0.1:3306 (root, no password) with the scratch database
-// smartfarm_dtest (created here from server/database/smartfarm.sql when missing) and the SmartFarm server on port 4000
-// (client mode). SMARTFARM_EXE=<path to SmartFarm.exe> runs the same checks on an installed build.
+// smartfarm_dtest (created here from server/database/smartfarm.sql when missing) and a SmartFarm server for client mode
+// (DESKTOP_CLIENT_SERVER, default 127.0.0.1:4000). SMARTFARM_EXE=<path to SmartFarm.exe> runs the same checks on an installed build.
 // SMARTFARM_APP picks the app (erp, mes, cps, server; the development build is all four).
 // Covers SRS 14.1-14.4 and AC-002: first-run setup and its checks, LAN client mode, farm-server mode (the app starts and
 // stops the server), the farm server shared by several apps (it runs while any app is open, also after the app that
@@ -22,7 +22,10 @@ const ROOT = path.join(__dirname, '..', '..'); // the project folder (server/tes
 const EXE = process.env.SMARTFARM_EXE || path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron.exe');
 const APP_ARGS = process.env.SMARTFARM_EXE ? [] : [path.join(ROOT, 'server', 'desktop')];
 const DEBUG_PORT = 9340;
-const SERVER_PORT = 4100;
+// the port of the server the app starts in server mode (another program on this computer may hold 4100)
+const SERVER_PORT = Number(process.env.DESKTOP_TEST_PORT) || 4100;
+// the SmartFarm server the client-mode checks connect to (host:port); run_isolated.js passes its own test server
+const CLIENT = process.env.DESKTOP_CLIENT_SERVER || '127.0.0.1:4000';
 const DB = 'smartfarm_dtest';
 const HOME = path.join(os.tmpdir(), 'smartfarm-desktop-test');
 
@@ -135,7 +138,7 @@ async function main(): Promise<void> {
   fs.rmdirSync(HOME, { recursive: true });
   try { fs.unlinkSync(path.join(os.tmpdir(), 'smartfarm-desktop-test.out')); } catch (e) { /* first run */ }
   check('Electron available', fs.existsSync(EXE), EXE);
-  check('SmartFarm server on port 4000 (for client mode)', (await get('http://127.0.0.1:4000/api/health')).body.ok === true);
+  check('SmartFarm server on ' + CLIENT + ' (for client mode)', (await get('http://' + CLIENT + '/api/health')).body.ok === true);
   check('test port free', !(await portOpen(SERVER_PORT)));
   const dbs = await sql('SHOW DATABASES LIKE ?', [DB]);
   if (!dbs.length) {
@@ -155,22 +158,22 @@ async function main(): Promise<void> {
   check('database check: MySQL not running reported', bad && bad.ok === false && bad.code === 'ECONNREFUSED', bad);
   const none = await p.ev("window.smartfarm.testDatabase({ host: '127.0.0.1', port: 3306, user: 'root', password: '', database: 'smartfarm_nonexistent' })");
   check('database check: missing database reported', none && none.ok && none.exists === false && none.can_create === true, none);
-  const srv = await p.ev("window.smartfarm.testServer('127.0.0.1:4000')");
-  check('server test', srv && srv.reachable && srv.ok && srv.url === 'http://127.0.0.1:4000' && srv.version, srv);
+  const srv = await p.ev("window.smartfarm.testServer('" + CLIENT + "')");
+  check('server test', srv && srv.reachable && srv.ok && srv.url === 'http://' + CLIENT && srv.version, srv);
   const nosrv = await p.ev("window.smartfarm.testServer('127.0.0.1:4999')");
   check('server test: nobody there', nosrv && nosrv.reachable === false, nosrv);
   const badSave = await p.ev("window.smartfarm.saveServer({ port: 80, lan: false, backupDir: 'x', db: { host: '127.0.0.1', port: 3306, user: 'root', password: '', database: '" + DB + "' } })");
   check('server settings validated', badSave && badSave.ok === false && /Port/.test(badSave.error), badSave);
-  const saved = await p.ev("window.smartfarm.saveClient('127.0.0.1:4000')");
+  const saved = await p.ev("window.smartfarm.saveClient('" + CLIENT + "')");
   check('client settings saved', saved && saved.ok, saved);
   p.close();
-  p = await page((u) => u.startsWith('http://127.0.0.1:4000'));
-  check('client mode shows the farm server', p.url === 'http://127.0.0.1:4000/', p.url);
+  p = await page((u) => u.startsWith('http://' + CLIENT));
+  check('client mode shows the farm server', p.url === 'http://' + CLIENT + '/', p.url);
   check('login page rendered', await until(p.ev, "!!document.querySelector('input[type=password]')", 20000), await p.ev('location.href + " " + document.body.innerText.slice(0, 200)'));
   check('server pages get no desktop bridge', await p.ev("typeof window.smartfarm === 'undefined'"));
   const ext = await p.ev("fetch('http://example.com/').then(() => 'loaded', () => 'blocked')");
   check('offline guard: other addresses blocked', ext === 'blocked', ext);
-  check('settings file: client mode', readSettings().mode === 'client' && readSettings().client.url === 'http://127.0.0.1:4000');
+  check('settings file: client mode', readSettings().mode === 'client' && readSettings().client.url === 'http://' + CLIENT);
   p.ev('window.close()');
   check('app closes', await ended(a, 40000));
 

@@ -151,7 +151,7 @@ export default function TwinPage() {
   const online = t.sensors.filter((s) => s.comm_state === 'online').length;
   return (
     <div>
-      <PageTitle right={<span className="small muted">{t.fields.length} fields · {t.greenhouses.length} greenhouses · {t.sensors.length} sensors ({online} online) · {t.equipment.length} machines · refreshes every 30 s</span>}>
+      <PageTitle right={<span className="small muted">{t.fields.length} fields · {t.greenhouses.length} greenhouses · {t.sensors.length} sensors ({online} online) · {t.equipment.length} {t.equipment.length === 1 ? 'machine' : 'machines'} on the map · refreshes every 30 s</span>}>
         Digital twin
       </PageTitle>
       <div className="grid g-side-r">

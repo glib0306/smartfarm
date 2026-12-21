@@ -69,7 +69,7 @@ router.get('/water-balance', h.wrap(async function (req, res) {
         proposal: reserveDays !== null && reserveDays < 3 ? { action: 'Top up the paddy to 4 cm', net_mm: r(40 - lastLevel * 10 + need, 0) } : null });
     }
     // dryland root zone: FAO-56 balance from sowing, fused with the probe (scalar Kalman filter on the depletion)
-    var dr = 0, P = 25, dp = 0, measured = 0, last = null;
+    var dr = 0, P = 25, dp = 0, measured = 0, last = null, conflicts = 0, lastConflict = false;
     var thetaFc = fcPct / 100;
     mine.forEach(function (w) {
       var zr = agro.rootDepth(f.crop, season(w.date));
@@ -82,6 +82,10 @@ router.get('/water-balance', h.wrap(async function (req, res) {
       var m = (probe[f.id] || {})[w.date];
       if (m && m.soil_moisture !== undefined) {
         var z = 1000 * (thetaFc - m.soil_moisture / 100) * zr, R = Math.pow(1000 * 0.03 * zr, 2); // probe ± 3 % vol
+        // innovation test: a reading further than 3 sigma from the balance's prediction is a disagreement worth a look
+        // (a faulty or badly placed probe, or a soil whose field capacity differs from the setting)
+        lastConflict = Math.abs(z - dr) > 3 * Math.sqrt(P + R);
+        if (lastConflict) conflicts++;
         var s = st.kalmanStep({ A: [[1]], Q: [[0]], C: [[1]], R: [[R]] }, [dr], [[P]], null, [z]);
         dr = Math.max(0, Math.min(tawD, s.x[0])); P = s.P[0][0]; measured++;
         last = { date: w.date, theta_pct: r(m.soil_moisture, 1), dr_measured: r(Math.max(0, z), 1) };
@@ -102,7 +106,10 @@ router.get('/water-balance', h.wrap(async function (req, res) {
         pump_hours: dose.minutes === null ? null : r(dose.minutes / 60, 1), efficiency: eta, by: reach === null ? 'now' : 'within ' + reach + ' day(s)' };
     }
     return Object.assign(base, {
-      status: est || !measured ? 'ESTIMATED' : 'OK', reason: !measured ? 'no probe reading: model only' : est ? 'some days lack wind or radiation readings' : null,
+      status: est || !measured ? 'ESTIMATED' : 'OK',
+      reason: !measured ? 'no probe reading: model only' : lastConflict ? 'the latest probe reading disagrees with the balance by more than 3 sigma' : est ? 'some days lack wind or radiation readings' : null,
+      probe_conflicts: conflicts, probe_check: lastConflict && last ? { probe_mm: last.dr_measured, model_mm: r(dr, 1),
+        hint: last.dr_measured > tawN ? 'the probe reads below the wilting point: check the probe, or the field capacity of this soil' : 'check the probe placement, or the field capacity of this soil' } : null,
       taw_mm: r(tawN, 0), raw_mm: r(rawN, 0), dr_mm: r(dr, 1), dr_sd_mm: r(Math.sqrt(P), 1), ks: r(agro.ks(dr, tawN, rawN), 2),
       etc_today_mm: r(etcToday), season_etc_mm: r(etcSum, 0), season_rain_mm: r(rainSum, 0), season_irrigation_mm: r(irrSum, 0), deep_percolation_mm: r(dp, 0),
       probe_days: measured, last_probe: last, days_to_stress: dr > rawN ? 0 : reach, proposal: proposal
@@ -114,7 +121,7 @@ router.get('/water-balance', h.wrap(async function (req, res) {
     et0: { days: recent, forecast: fc, mean_mm: r(st.mean(recent.map(function (d) { return d.et0; })), 2) },
     fields: out,
     method: 'FAO-56 Penman-Monteith ET0 (F01) x stage Kc (F02); root-zone balance with runoff (curve number 75) and deep percolation (F03-F04); ' +
-      'stress Ks (F05); probe readings fused by a Kalman filter (A01); forecast projection without rain (A02); dose by F06. Proposals need approval.'
+      'stress Ks (F05); probe readings fused by a Kalman filter (A01), a reading more than 3 sigma from the prediction flagged for a check; forecast projection without rain (A02); dose by F06. Proposals need approval.'
   });
 }));
 
@@ -130,12 +137,12 @@ router.get('/greenhouse-climate', h.wrap(async function (req, res) {
   var today = dates.today();
   function integrate(series, day) {
     var pts = series.filter(function (x) { return String(x.measured_at).slice(0, 10) === day; });
-    var s = 0;
+    var steps = [];
     for (var i = 1; i < pts.length; i++) {
       var dt = (new Date(pts[i].measured_at) - new Date(pts[i - 1].measured_at)) / 1000;
-      if (dt > 0 && dt <= 7200) s += (agro.luxToPpfd(pts[i].value, factor) + agro.luxToPpfd(pts[i - 1].value, factor)) / 2 * dt; // gaps over 2 h are not bridged
+      if (dt > 0 && dt <= 7200) steps.push({ ppfd: (agro.luxToPpfd(pts[i].value, factor) + agro.luxToPpfd(pts[i - 1].value, factor)) / 2, dt_s: dt }); // gaps over 2 h are not bridged
     }
-    return pts.length > 1 ? 1e-6 * s : null;
+    return pts.length > 1 ? agro.dli(steps) : null; // E-F21 over trapezoid steps
   }
   res.json({ ppfd_factor: factor, houses: houses.map(function (g) {
     var m = by[g.id] || {};

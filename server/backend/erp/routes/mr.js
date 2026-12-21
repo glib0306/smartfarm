@@ -18,6 +18,7 @@ var pm = require('./pm');
 
 router.use(auth.requireMenu('erp_mr'));
 // forecasts with rolling-origin validation (Eagle reference §2, §15): power, water, fuel and fertiliser use
+router.get('/field-results', h.wrap(async function (req, res) { res.json(await analytics.fieldResults(req.query.year)); }));
 router.get('/forecast', h.wrap(async function (req, res) {
   if (!req.query.series) return res.json({ series: Object.keys(analytics.SERIES).map(function (k) { return { key: k, label: analytics.SERIES[k].label }; }) });
   var out = await analytics.forecast(req.query.series, req.query.horizon);

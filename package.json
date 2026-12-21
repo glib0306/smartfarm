@@ -7,6 +7,7 @@
     "start": "node server/backend/index.js",
     "db:import": "node server/backend/cli/db-setup.js import",
     "test": "node server/tests/run_all.js",
+    "test:isolated": "node server/tests/run_isolated.js",
     "test:analytics": "python server/analytics/selftest.py",
     "install:all": "npm install",
     "build": "node server/frontend/run.js build",

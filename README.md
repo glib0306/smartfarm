@@ -892,6 +892,26 @@ FAO-56 example 18 ET0 3.9 mm). Results carry a status (`OK`, `ESTIMATED`, `STALE
 | `GET /api/erp/mr/forecast?series=power\|water\|fuel\|fertilizer` | weekly forecast: six models compared by rolling origin, the best by WAPE, an 80 % interval with its measured coverage | `erp_mr` |
 | `GET /api/erp/fi/indicators` | gross profit and margin, operating result, inventory turnover, DIO (single-entry books: no balance-sheet ratios) | `erp_fi` |
 | `GET /api/orders/dispatch-analysis` | the open orders sequenced by FIFO, SPT, EDD and critical ratio; makespan and tardiness of each | `orders` |
+| `GET /api/erp/mr/field-results?year=` | per accepted harvest: yield gap to the attainable yield (90th percentile of the yield history) and gross margin (E-F30); water-use efficiency per work team (E-F23) | `erp_mr` |
+| `GET /api/erp/sfm/supplier-scores` | weighted supplier score from on-time delivery, days late, fill rate, price index and rating (G-4-SUP); blocked or undelivered suppliers are not scored | `erp_sfm` |
+
+**Screens:**
+- ERP:
+  - Materials → *Inventory policy* and *Supplier scores*;
+  - Equipment → *Reliability*;
+  - Quality → *Process control*;
+  - Management review → *Field results* and *Forecasts*;
+  - Finance → *Indicators*.
+- MES: Production → Work orders → *Sequencing*.
+- CPS:
+  - Data sources → *Water Balance*, *Greenhouse Climate* and *Sensor Health*;
+  - Model analysis → *Formula Library*, where you can calculate any formula with your own inputs or its worked example.
+
+The water balance marks a field *check probe* when the latest soil-probe reading is more than 3σ from what the balance predicted. This happens
+for example when a probe reads below the wilting point. The balance then relies on the model, so check the probe, or set the field capacity
+of that soil. Metered forecasts (power, water) leave out a last week with readings on fewer than 7 days until it is complete.
+Water-use efficiency is per work team, not per field, because the irrigation allocations are not recorded per field.
+Growing degree days (CPS growth, MES weather) and the greenhouse daily light integral are computed with the shared library (E-F07, E-F21).
 
 MES *fertility* (`/api/decision/fertility`) now uses the 14-day mean Penman–Monteith ET0 in place of Hargreaves. The trained yield models
 (`server/analytics/ml.py`) add an 80 % prediction interval with its held-out coverage, and PSI drift of each input (the noise of a small
@@ -1031,7 +1051,7 @@ not affected.
 
 ## API description
 
-`server/api/openapi.json` describes the REST API in OpenAPI 3.0: 451 operations on 374 paths. For each it gives the path
+`server/api/openapi.json` describes the REST API in OpenAPI 3.0: 465 operations on 388 paths. For each it gives the path
 parameters, the authentication (none, login token, or device key) and the permission keys the route checks (`x-permissions`).
 `node server/tools/openapi.js` generates it from the routes themselves: it builds the Express app without starting it and records
 every route and mount. `--check` fails when the file no longer matches the routes, and `npm test` runs that check.
@@ -1081,11 +1101,18 @@ Two findings need a decision; the check reports them:
 
 ## Testing
 
-Start the server on a freshly imported database, then:
+On the farm computer, run the suites on a scratch database so the farm data is never touched:
+
+```
+npm run test:isolated                 # imports smartfarm_test from smartfarm.sql, starts a server on port 4300, runs everything
+```
+
+The suites write records (plans, orders, accounts ...). `npm test` runs them against the server you started, so use it only on a
+freshly imported database (`npm run db:import`), then:
 
 ```
 npm test                              # all suites below
-node server/tests/cleanup.js                 # removes test accounts, units, varieties, employees and devices that earlier runs left
+node server/tests/cleanup.js                 # removes test accounts, units, varieties, employees, devices and plans (2040-2094) that earlier runs left
 node server/tests/routing_test.js            # machinery routing (Dijkstra), no database needed
 node server/tests/ts-run.js server/tests/https_test.ts        # HTTPS: certificate, health, fingerprint, refusal, WSS, bad passphrase (9 checks)
 node server/tests/ts-run.js server/tests/migrations_test.ts   # schema migrations (22 checks): order, checksums, changed or failing
@@ -1101,7 +1128,7 @@ node server/tests/ts-run.js server/tests/events_test.ts       # domain events (2
 node server/tests/ts-run.js server/tests/weather_daily_test.ts  # daily weather from the station readings (7 checks), on the farm database
 python server/analytics/selftest.py       # LP, BP NN, PLS, growth, pest and simulation models; tree models; ONNX files read back
 node server/tests/system_test.js             # phase 1: map, dashboard, permissions, audit, login lockout, WebSocket, console
-node server/tests/erp_test.js                # phase 2: authority, land and planning management, approval workflow, MES link, rights in account management, sessions after a password change, lockout under parallel attempts, backup folders (110 checks)
+node server/tests/erp_test.js                # phase 2: authority, land and planning management, approval workflow, MES link, rights in account management, sessions after a password change, lockout under parallel attempts, backup folders, removal of its test plans (111 checks)
 node server/tests/mes_api_test.js            # 69 MES API checks (decision support with known inputs only, device-intake permissions)
 node server/tests/mes_orders_test.js         # phase 3: order generation, life cycle, permissions, delays, roll-up, monitoring, ERP report, order events on the WebSocket, parallel completions, progress reports and start against cancel, completion and date bounds, removal of its test orders (84-90 checks: some need an approved 5-day plan or a running daily order that day)
 node server/tests/ts-run.js server/tests/erp_areas_test.ts   # phase 4 (TypeScript): all ten areas, role permissions, stock ledger, MES completion
@@ -1110,7 +1137,7 @@ npm run typecheck                     # strict TypeScript check of the front end
 npm run lint                          # ESLint over .js, .ts and .tsx
 npm run check                         # both of the above in one go
 node server/tests/cps_api_test.js            # CPS API checks (/api/cps)
-node server/tests/formulas_test.js           # formula library: the 77 worked examples, edge cases, and the endpoints built on it, as director and farmer
+node server/tests/formulas_test.js           # formula library: the 77 worked examples, edge cases, and the endpoints built on it, as director and farmer (49 checks)
 node server/tests/ts-run.js server/tests/cps_test.ts         # phase 5 (TypeScript): device intake and key, reading validation, alarms,
                                       # simulator, surveys, predictions, scenarios, recommendations, permissions, feed, gateway batches, device keys, late readings and alarms, parallel decisions, response bounds, removal of its decisions (113 checks)
 node server/tests/ts-run.js server/tests/models_test.ts      # model cards and ONNX: five trained yield models, checksums against the database,
@@ -1147,7 +1174,7 @@ node server/tests/ts-run.js server/tests/desktop_test.ts     # phase 7: the Elec
                                       # version, older version with restore, database down, two apps sharing one server
                                       # (ERP starts it, MES attaches, closing ERP keeps it, closing MES stops it), the last
                                       # app crashing, HTTPS with the farm certificate trusted by its fingerprint
-                                      # (56 checks; database smartfarm_dtest, port 4100)
+                                      # (56 checks; database smartfarm_dtest, port 4100 or DESKTOP_TEST_PORT; client mode against DESKTOP_CLIENT_SERVER, default 127.0.0.1:4000)
 node server/tests/ts-run.js server/tests/installer_test.ts   # phase 7, after npm run installer (npm run installer:test): silent install of both types (SmartFarm Server), the
                                       # desktop checks on the installed app, update, rollback, SmartFarm ERP next to it (takes its type),
                                       # uninstall of one app and of the last one, the third-party notices (41 checks)

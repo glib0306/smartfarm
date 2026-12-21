@@ -89,20 +89,37 @@ function runs(values: Array<number | null>, x: (i: number) => number, y: (v: num
   return out.map((r) => r.join(' '));
 }
 
-/** lines over the same x labels; hover shows a crosshair and the values of every series */
-export function LineChart({ labels, series, height = 200, unit = '' }: { labels: string[]; series: LineSeries[]; height?: number; unit?: string }) {
+/**
+ * lines over the same x labels; hover shows a crosshair and the values of every series.
+ * width: the drawing width (a wide panel needs a wider drawing, or the text is scaled up with it);
+ * fromZero false: the axis spans the values (a control chart), else it starts at zero.
+ */
+export function LineChart({ labels, series, height = 200, unit = '', width = 560, fromZero = true }: {
+  labels: string[]; series: LineSeries[]; height?: number; unit?: string; width?: number; fromZero?: boolean;
+}) {
   const [hover, setHover] = useState<number | null>(null);
   if (!labels.length) return <div className="chart-empty">No records in the period</div>;
-  const W = 560;
+  const W = width;
   const H = height;
   const pad = { l: 44, r: 12, t: 12, b: 24 };
-  const max = Math.max(1, ...series.map((s) => Math.max(0, ...s.values.filter(has))));
-  const nice = Math.pow(10, Math.floor(Math.log10(max)));
-  const top = Math.ceil(max / nice) * nice;
+  const all = ([] as number[]).concat(...series.map((s) => s.values.filter(has)));
+  let bottom = 0;
+  let top: number;
+  if (fromZero || !all.length) {
+    const max = Math.max(1, ...series.map((s) => Math.max(0, ...s.values.filter(has))));
+    const nice = Math.pow(10, Math.floor(Math.log10(max)));
+    top = Math.ceil(max / nice) * nice;
+  } else {
+    const lo = Math.min(...all);
+    const hi = Math.max(...all);
+    const span = hi - lo || Math.abs(hi) || 1;
+    bottom = lo - span * 0.08;
+    top = hi + span * 0.08;
+  }
   const n = labels.length;
   const x = (i: number): number => pad.l + (n === 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (n - 1));
-  const y = (v: number): number => pad.t + (H - pad.t - pad.b) * (1 - v / top);
-  const step = Math.max(1, Math.ceil(n / 7));
+  const y = (v: number): number => pad.t + (H - pad.t - pad.b) * (1 - (v - bottom) / (top - bottom));
+  const step = Math.max(1, Math.ceil(n / Math.max(4, Math.round(W / 80))));
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - box.left) / box.width) * (W - pad.l - pad.r);
@@ -112,11 +129,11 @@ export function LineChart({ labels, series, height = 200, unit = '' }: { labels:
     <div className="linechart">
       <div className="chart-legend">{series.map((s) => <span key={s.label}><i style={{ background: s.color }} />{s.label}</span>)}</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={series.map((s) => s.label).join(' and ')}>
-        {[0, 0.5, 1].map((f) => (
-          <g key={f}><line x1={pad.l} x2={W - pad.r} y1={y(f * top)} y2={y(f * top)} stroke="#e8ede9" />
-            <text x={pad.l - 6} y={y(f * top) + 4} textAnchor="end">{short(f * top)}</text></g>
-        ))}
-        {labels.map((l, i) => (i % step === 0 || i === n - 1 ? <text key={i} x={x(i)} y={H - 6} textAnchor="middle">{l}</text> : null))}
+        {[0, 0.5, 1].map((f) => { const v = bottom + f * (top - bottom); return (
+          <g key={f}><line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#e8ede9" />
+            <text x={pad.l - 6} y={y(v) + 4} textAnchor="end">{short(v)}</text></g>
+        ); })}
+        {labels.map((l, i) => ((i % step === 0 && n - 1 - i >= step / 2) || i === n - 1 ? <text key={i} x={x(i)} y={H - 6} textAnchor="middle">{l}</text> : null))}
         {series.map((s) => runs(s.values, x, y).map((pts, k) => (
           <polyline key={s.label + k} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? '5 4' : undefined} strokeLinejoin="round"
             points={pts} />

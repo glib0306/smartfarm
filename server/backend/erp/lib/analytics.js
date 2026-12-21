@@ -6,7 +6,8 @@ var db = require('../../core/db');
 var dates = require('../../core/dates');
 var settings = require('../../core/settings');
 var fx = require('../../core/formulas');
-var ops = fx.ops, st = fx.stats;
+var ops = fx.ops, st = fx.stats, agro = fx.agro;
+var prices = require('../../core/prices');
 
 function r(v, n) { if (v === null || v === undefined || !isFinite(v)) return null; var f = Math.pow(10, n === undefined ? 2 : n); return Math.round(v * f) / f; }
 function daysAgo(n) { return dates.ymd(dates.addDays(new Date(), -n)); }
@@ -153,8 +154,8 @@ async function spc() {
 
 // ------------------------------------------------------------------ §2 forecasting with rolling-origin validation
 var SERIES = {
-  power: { label: 'Power consumption (kWh per week)', sql: "SELECT DATE_FORMAT(reading_date - INTERVAL WEEKDAY(reading_date) DAY, '%Y-%m-%d') AS p, SUM(kwh) AS v FROM power_consumption GROUP BY p ORDER BY p" },
-  water: { label: 'Metered irrigation water (m³ per week)', sql: "SELECT DATE_FORMAT(reading_date - INTERVAL WEEKDAY(reading_date) DAY, '%Y-%m-%d') AS p, SUM(volume_m3) AS v FROM wm_consumption GROUP BY p ORDER BY p" },
+  power: { label: 'Power consumption (kWh per week)', sql: "SELECT DATE_FORMAT(reading_date - INTERVAL WEEKDAY(reading_date) DAY, '%Y-%m-%d') AS p, SUM(kwh) AS v, COUNT(DISTINCT reading_date) AS n FROM power_consumption GROUP BY p ORDER BY p" },
+  water: { label: 'Metered irrigation water (m³ per week)', sql: "SELECT DATE_FORMAT(reading_date - INTERVAL WEEKDAY(reading_date) DAY, '%Y-%m-%d') AS p, SUM(volume_m3) AS v, COUNT(DISTINCT reading_date) AS n FROM wm_consumption GROUP BY p ORDER BY p" },
   fuel: { stock: true, label: 'Diesel issued (L per week)', sql: "SELECT DATE_FORMAT(s.move_date - INTERVAL WEEKDAY(s.move_date) DAY, '%Y-%m-%d') AS p, -SUM(s.qty) AS v FROM sfm_stock_moves s JOIN sfm_materials m ON m.id = s.material_id " +
     "WHERE s.kind = 'issue' AND m.category = 'fuel' GROUP BY p ORDER BY p" },
   fertilizer: { stock: true, label: 'Fertiliser issued (kg per week)', sql: "SELECT DATE_FORMAT(s.move_date - INTERVAL WEEKDAY(s.move_date) DAY, '%Y-%m-%d') AS p, -SUM(s.qty) AS v FROM sfm_stock_moves s JOIN sfm_materials m ON m.id = s.material_id " +
@@ -175,7 +176,10 @@ async function forecast(key, horizon) {
   var def = SERIES[key];
   if (!def) return null;
   horizon = Math.max(1, Math.min(12, Number(horizon) || 4));
-  var pts = fillWeeks(await db.query(def.sql), def.stock);
+  var raw = await db.query(def.sql), partial = null;
+  // a metered series: a last week with readings on fewer than 7 days is incomplete (the meters have not reported the rest yet)
+  if (!def.stock && raw.length && Number(raw[raw.length - 1].n) < 7) { partial = raw.pop(); }
+  var pts = fillWeeks(raw, def.stock);
   var y = pts.map(function (p) { return p.value; });
   if (y.length < 8) return { series: key, label: def.label, history: pts, status: 'NOT_APPLICABLE', reason: 'fewer than 8 weeks of records' };
   var minTrain = Math.max(4, Math.floor(y.length / 2));
@@ -210,7 +214,8 @@ async function forecast(key, horizon) {
   }
   return { series: key, label: def.label, history: pts.slice(-52), weeks: y.length, test_points: y.length - minTrain, ses_alpha: alpha, evaluation: evals, best: best,
     forecast: fc, interval: '80 % (empirical 10-90 % one-step errors, widened by sqrt(h))' + (hi - lo < 1e-9 ? ': most one-step errors were zero (intermittent use), so the interval is not informative' : ''), interval_coverage: cover.length ? r(st.mean(cover), 2) : null,
-    method: 'Rolling origin: each test week forecast from the earlier weeks only; methods ranked by WAPE; bias = mean(actual - forecast), positive = under-forecast.' };
+    method: 'Rolling origin: each test week forecast from the earlier weeks only; methods ranked by WAPE; bias = mean(actual - forecast), positive = under-forecast.',
+    note: partial ? 'The week from ' + partial.p + ' has readings on ' + partial.n + ' day(s) only and is left out until it is complete.' : null };
 }
 
 // ------------------------------------------------------------------ §5 finance indicators
@@ -258,4 +263,107 @@ async function dispatchAnalysis(day) {
       'Advisory: orders are released and assigned in MES as before.' };
 }
 
-module.exports = { inventoryPolicy: inventoryPolicy, reliability: reliability, spc: spc, forecast: forecast, SERIES: SERIES, financeIndicators: financeIndicators, dispatchAnalysis: dispatchAnalysis };
+// ------------------------------------------------------------------ engine reference F23, F30: field results of a harvest year
+// Per accepted harvest: yield t/ha, yield gap to the attainable yield (90th percentile of this variety's yields in the
+// yield history, else the crop's) and gross margin = seed value x tonnes - variable costs (base cost per ha of the crop +
+// the field's share of its department's irrigation water). Per department: water-use efficiency = harvested kg / irrigation
+// m3 (the irrigation allocations carry no field, so WUE is not split per field; rain is not counted).
+async function fieldResults(year) {
+  var years = await db.query('SELECT DISTINCT YEAR(harvest_date) AS y FROM pm_harvests WHERE status = ? ORDER BY y DESC', ['accepted']);
+  if (!years.length) return { year: null, years: [], fields: [], departments: [], note: 'no accepted harvests yet' };
+  year = Number(year) || Number(years[0].y);
+  var pr = await prices.need(['rice_base_cost_ha', 'wheat_base_cost_ha', 'irrigation_water_m3']);
+  var seed = await prices.seedValues();
+  var rows = db.num(await db.query('SELECT h.id, h.harvest_no, h.field_id, f.soil_no, f.department_id, d.name AS department, h.crop, h.cultivar_id, c.name AS cultivar, ' +
+    'h.harvest_date, h.area_ha, h.net_kg FROM pm_harvests h JOIN fields f ON f.id = h.field_id LEFT JOIN departments d ON d.id = f.department_id ' +
+    'LEFT JOIN cultivars c ON c.id = h.cultivar_id WHERE h.status = ? AND YEAR(h.harvest_date) = ? ORDER BY f.soil_no', ['accepted', year]), ['area_ha', 'net_kg']);
+  var hist = db.num(await db.query('SELECT crop, cultivar_id, yield_t_ha FROM yield_history WHERE year < ?', [year]), ['yield_t_ha']);
+  var water = db.num(await db.query('SELECT department_id, SUM(actual_m3) AS m3 FROM wm_allocations WHERE YEAR(alloc_date) = ? GROUP BY department_id', [year]), ['m3']);
+  var m3 = {}; water.forEach(function (w) { m3[w.department_id] = w.m3; });
+  var deptArea = {}, deptKg = {}, deptName = {};
+  rows.forEach(function (x) { deptArea[x.department_id] = (deptArea[x.department_id] || 0) + x.area_ha; deptKg[x.department_id] = (deptKg[x.department_id] || 0) + x.net_kg; deptName[x.department_id] = x.department; });
+  function bench(x) {
+    var v = hist.filter(function (h) { return h.cultivar_id === x.cultivar_id; }).map(function (h) { return h.yield_t_ha; });
+    var basis = 'variety';
+    if (v.length < 5) { v = hist.filter(function (h) { return h.crop === x.crop; }).map(function (h) { return h.yield_t_ha; }); basis = 'crop'; }
+    return v.length ? { t_ha: st.quantile(v, 0.9), basis: basis, n: v.length } : null;
+  }
+  var fields = rows.map(function (x) {
+    var t = x.net_kg / 1000, obs = x.area_ha > 0 ? t / x.area_ha : null, b = bench(x);
+    var waterM3 = m3[x.department_id] && deptArea[x.department_id] ? m3[x.department_id] * x.area_ha / deptArea[x.department_id] : 0;
+    var cost = pr[x.crop + '_base_cost_ha'] * x.area_ha + waterM3 * pr.irrigation_water_m3;
+    var value = seed[x.cultivar_id];
+    var gm = value ? agro.grossMargin([value], [t], cost) : null;
+    return { harvest_no: x.harvest_no, field: x.soil_no, department: x.department, crop: x.crop, cultivar: x.cultivar, harvest_date: x.harvest_date,
+      area_ha: r(x.area_ha, 2), tonnes: r(t, 2), yield_t_ha: r(obs, 2), attainable_t_ha: b ? r(b.t_ha, 2) : null, benchmark_basis: b ? b.basis : null,
+      yield_gap_t_ha: b && obs !== null ? r(agro.yieldGap(b.t_ha, obs), 2) : null, gap_pct: b && obs !== null ? r(100 * agro.yieldGap(b.t_ha, obs) / b.t_ha, 1) : null,
+      revenue: value ? r(value * t, 0) : null, variable_cost: r(cost, 0), gross_margin: r(gm, 0), gross_margin_ha: gm !== null && x.area_ha > 0 ? r(gm / x.area_ha, 0) : null };
+  });
+  var departments = Object.keys(deptArea).map(function (k) {
+    return { department: deptName[k], area_ha: r(deptArea[k], 2), tonnes: r(deptKg[k] / 1000, 1), irrigation_m3: m3[k] ? r(m3[k], 0) : null,
+      wue_kg_m3: m3[k] ? r(agro.wue(deptKg[k], m3[k]), 3) : null };
+  });
+  var gm = fields.map(function (f) { return f.gross_margin; }).filter(function (v) { return v !== null; });
+  return { year: year, years: years.map(function (y) { return Number(y.y); }), fields: fields, departments: departments,
+    total: { fields: fields.length, tonnes: r(st.sum(fields.map(function (f) { return f.tonnes; })), 1), gross_margin: r(st.sum(gm), 0),
+      below_attainable: fields.filter(function (f) { return f.yield_gap_t_ha !== null && f.yield_gap_t_ha > 0; }).length },
+    note: 'Attainable yield = the 90th percentile of the yield history before ' + year + ' for the variety (the crop when the variety has fewer than 5 records). ' +
+      'Revenue = seed price x seed recovery per tonne (as in the plans). Variable cost = the crop\'s base cost per ha + the field\'s area share of its department\'s irrigation water. ' +
+      'Water-use efficiency counts irrigation water only, per department, because the water allocations are not recorded per field.' };
+}
+
+// ------------------------------------------------------------------ Eagle §4 weighted supplier score
+// Criteria from the procurements: on-time delivery (first purchase receipt on or before the expected date), mean days late,
+// fill rate (received / ordered on orders past their expected date), price index (unit price / the material's average price
+// over all suppliers) and the buyer's rating. Blocked suppliers are not eligible; suppliers without a delivery are not scored.
+var SUPPLIER_CRITERIA = [
+  { key: 'on_time', weight: 0.30, label: 'on-time deliveries' }, { key: 'days_late', weight: 0.15, higher_is_better: false, label: 'mean days late' },
+  { key: 'fill_rate', weight: 0.25, label: 'fill rate' }, { key: 'price_index', weight: 0.15, higher_is_better: false, label: 'price index' },
+  { key: 'rating', weight: 0.15, label: 'buyer rating' }];
+async function supplierScores() {
+  var sup = db.num(await db.query('SELECT id, code, name, category, rating, status FROM sfm_suppliers ORDER BY name'), ['rating']);
+  var po = db.num(await db.query("SELECT p.id, p.supplier_id, p.status, p.expected_date, (SELECT MIN(m.move_date) FROM sfm_stock_moves m WHERE m.ref_type = 'purchase' AND m.ref_id = p.id) AS received_on, " +
+    "(SELECT SUM(l.qty) FROM sfm_procurement_lines l WHERE l.procurement_id = p.id) AS qty, (SELECT SUM(l.received_qty) FROM sfm_procurement_lines l WHERE l.procurement_id = p.id) AS received_qty " +
+    "FROM sfm_procurements p WHERE p.status NOT IN ('draft', 'cancelled')"), ['qty', 'received_qty']);
+  var lines = db.num(await db.query("SELECT p.supplier_id, l.material_id, l.unit_price FROM sfm_procurement_lines l JOIN sfm_procurements p ON p.id = l.procurement_id " +
+    "WHERE p.status NOT IN ('draft', 'cancelled') AND l.unit_price > 0"), ['unit_price']);
+  var avgPrice = {};
+  lines.forEach(function (l) { (avgPrice[l.material_id] = avgPrice[l.material_id] || []).push(l.unit_price); });
+  Object.keys(avgPrice).forEach(function (k) { avgPrice[k] = st.mean(avgPrice[k]); });
+  var today = dates.today();
+  var stats = sup.map(function (s) {
+    var mine = po.filter(function (p) { return p.supplier_id === s.id; });
+    var delivered = mine.filter(function (p) { return p.received_on; });
+    var due = mine.filter(function (p) { return String(p.expected_date).slice(0, 10) < today && p.qty > 0; });
+    var late = delivered.map(function (p) { return Math.max(0, dates.daysBetween(p.expected_date, p.received_on) - 1); });
+    var px = lines.filter(function (l) { return l.supplier_id === s.id && avgPrice[l.material_id]; }).map(function (l) { return l.unit_price / avgPrice[l.material_id]; });
+    return { s: s, orders: mine.length, deliveries: delivered.length,
+      values: { on_time: delivered.length ? delivered.filter(function (p, i) { return late[i] === 0; }).length / delivered.length : null,
+        days_late: delivered.length ? st.mean(late) : null,
+        fill_rate: due.length ? st.sum(due.map(function (p) { return p.received_qty || 0; })) / st.sum(due.map(function (p) { return p.qty; })) : null,
+        price_index: px.length ? st.mean(px) : null, rating: s.rating } };
+  });
+  var scored = stats.filter(function (x) { return x.deliveries > 0 && x.s.status !== 'blocked'; });
+  // a criterion a scored supplier has no value for (no order due yet) takes the middle of the others, so it neither helps nor hurts
+  SUPPLIER_CRITERIA.forEach(function (c) {
+    var v = scored.map(function (x) { return x.values[c.key]; }).filter(function (y) { return y !== null; });
+    var mid = v.length ? st.median(v) : 0;
+    scored.forEach(function (x) { if (x.values[c.key] === null) { x.values[c.key] = mid; x.filled = (x.filled || []).concat(c.label); } });
+  });
+  var res = ops.supplierScores(SUPPLIER_CRITERIA, scored.map(function (x) { return { id: x.s.id, eligible: true, values: x.values }; }));
+  var score = {}, rank = {};
+  res.forEach(function (x, i) { score[x.id] = x.score; rank[x.id] = i + 1; });
+  var out = stats.map(function (x) {
+    var s = x.s, v = x.values;
+    return { code: s.code, name: s.name, category: s.category, status: s.status, rating: s.rating, orders: x.orders, deliveries: x.deliveries,
+      on_time_pct: v.on_time === null ? null : r(100 * v.on_time, 0), days_late: r(v.days_late, 1), fill_rate_pct: v.fill_rate === null ? null : r(100 * v.fill_rate, 0),
+      price_index: r(v.price_index, 3), score: s.id in score ? r(100 * score[s.id], 0) : null, rank: rank[s.id] || null,
+      reason: s.status === 'blocked' ? 'blocked: not eligible' : x.deliveries ? (x.filled ? 'no data yet for ' + x.filled.join(', ') + ' (middle value used)' : null) : 'no deliveries yet' };
+  });
+  out.sort(function (a, b) { return (a.rank || 999) - (b.rank || 999) || a.name.localeCompare(b.name); });
+  return { criteria: SUPPLIER_CRITERIA.map(function (c) { return { key: c.key, label: c.label, weight: c.weight, higher_is_better: c.higher_is_better !== false }; }), suppliers: out,
+    note: 'Score 0-100 = weighted sum of the criteria, each scaled between the best and the worst scored supplier (formula G-4-SUP). ' +
+      'Only suppliers with at least one delivery are scored; blocked suppliers are not eligible. The price index is 1.00 where a material has been bought from one supplier only. Advisory: it does not change a supplier\'s status.' };
+}
+
+module.exports = { fieldResults: fieldResults, supplierScores: supplierScores, inventoryPolicy: inventoryPolicy, reliability: reliability, spc: spc, forecast: forecast, SERIES: SERIES, financeIndicators: financeIndicators, dispatchAnalysis: dispatchAnalysis };

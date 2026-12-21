@@ -19,6 +19,7 @@ import { TraceView } from './SfmPage';
 import { AreaMeta, Row } from '../../server/frontend/src/components/kit';
 import { AwaitingBatch, Deviation, Id, Inspection, QmOverview, SoilMapData, Standard, User } from './types';
 import AreaOverview from '../AreaOverview';
+import { Spc } from './Analytics';
 
 const SUBJECTS: Array<[string, string, string, string]> = [['seed', 'batch_id', 'batches', 'Seed batch'], ['soil', 'field_id', 'fields', 'Field'], ['material', 'material_id', 'materials', 'Material'],
   ['equipment', 'equipment_id', 'equipment', 'Machine'], ['process', 'order_id', 'orders', 'Work order'], ['product', 'harvest_id', 'harvests', 'Harvest'],
@@ -255,10 +256,11 @@ export default function QmPage({ user }: { user: User }) {
   return (
     <div>
       <PageTitle>Quality management</PageTitle>
-      <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'inspections', label: 'Inspections' }, { key: 'deviations', label: 'Deviations' },
+      <Tabs tabs={[{ key: 'overview', label: 'Overview' }, { key: 'inspections', label: 'Inspections' }, { key: 'deviations', label: 'Deviations' }, { key: 'spc', label: 'Process control' },
         { key: 'certificates', label: 'Seed certificates' }, { key: 'standards', label: 'Standards' }, { key: 'soil', label: 'Soil map' }]} active={tab} onChange={setTab} />
       {tab === 'overview' && <><AreaOverview area="qm" /><div className="area-details"><Overview key={key} onCertify={setCert} onBatch={openBatch} /></div></>}
       {tab === 'soil' && <SoilMap />}
+      {tab === 'spc' && <Spc />}
       {!meta && ['inspections', 'deviations', 'certificates', 'standards'].indexOf(tab) >= 0 && <Loading />}
       {meta && tab === 'inspections' && (
         <Panel title="Inspections" extra={<Button className="btn btn-primary" variant="contained" color="primary" onClick={() => setForm({})}>+ Inspection</Button>}>
