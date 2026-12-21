@@ -6,7 +6,7 @@ MySQL database, `smartfarm`. Every map is drawn over the bird's-eye photo of the
 
 | Layer | Technology |
 |---|---|
-| Frontend | One React 17 app in strict TypeScript on Material UI 5 (one MUI theme per app: ERP ocean blue, MES emerald, CPS violet, Server teal; it follows the accent, light/dark scheme and density chosen under Appearance): the ERP, MES and CPS screens in `erp/`, `mes/`, `cps/`; the shell and server console in `server/frontend/`. Recharts, Leaflet GIS maps on the photo with a three.js 3D farm model, react-leaflet machinery map, Three.js 3D crops |
+| Frontend | One React 18 app in strict TypeScript on Material UI 5 (one MUI theme per app: ERP ocean blue, MES emerald, CPS violet, Server teal; it follows the accent, light/dark scheme and density chosen under Appearance): the ERP, MES and CPS screens in `erp/`, `mes/`, `cps/`; the shell and server console in `server/frontend/`. Recharts, Leaflet GIS maps on the photo with a three.js 3D farm model, react-leaflet machinery map, Three.js 3D crops |
 | Backend | One Node 12 + Express server (`server/backend/`), port 4000: REST under `/api`, WebSocket at `/ws` |
 | Analytics | Python 3.7 (`server/analytics/`), called by the server: the planning, growth and decision models use the standard library only; the trained yield models (`ml.py`) use numpy and PyTorch (CPU) |
 | Local AI | Optional: Ollama with `qwen2.5:3b` on the same computer writes the CPS model-analysis notes; every number in them is checked against the data |
@@ -230,8 +230,12 @@ with `node` and `python` from the PATH. `SMARTFARM_HOME` sets another settings f
 
 1. **Database.** Start MySQL in the XAMPP control panel, then run `npm run db:import` (after step 2).
    You can also import `server/database/smartfarm.sql` with phpMyAdmin. Both drop and recreate the `smartfarm` database.
-2. **Node packages.** Everything shares one `node_modules` folder in the project root. One `npm install` in the root installs it.
+2. **Node packages.** Use Node 12 and npm 6. Everything shares one `node_modules` folder in the project root. One `npm install` in the root installs it.
    The first install needs a network connection, or a copy of the root `node_modules` from another machine.
+   Do not run `npm install` in `server/frontend` or `server/desktop`: their `package.json` files list no packages, and Node finds the root
+   `node_modules` from every folder of the project (`erp/`, `mes/`, `cps/`, `server/`).
+   The front end runs on React 18.2. `src/index.tsx` still mounts it with `ReactDOM.render`, so React 18 runs in React 17 mode and the browser
+   console shows a warning about it. npm 6 also warns that `react-leaflet` 3.1 lists React 17 as its peer; the warning does not stop the install.
    ```
    npm install
    npm run build

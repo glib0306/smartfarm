@@ -2,7 +2,7 @@
   "name": "smartfarm-iims-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "The front end of the four apps (ERP, MES, CPS, server console): React 17 + Material UI 5 in strict TypeScript, one theme per app (src/theme/muiTheme.ts). Its packages are installed in the project root (one shared node_modules): run npm install there.",
+  "description": "The front end of the four apps (ERP, MES, CPS, server console): React 18 + Material UI 5 in strict TypeScript, one theme per app (src/theme/muiTheme.ts). Its packages are installed in the project root (one shared node_modules): run npm install there.",
   "proxy": "http://localhost:4000",
   "scripts": {
     "start": "node run.js start",
